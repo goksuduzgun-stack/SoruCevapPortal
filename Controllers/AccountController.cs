@@ -22,7 +22,7 @@ public class AccountController : Controller
     public IActionResult Login(string? returnUrl = null)
     {
         if (User.Identity?.IsAuthenticated == true)
-            return RedirectToAction("Index", "Admin");
+            return RedirectToAction("Index", "Dashboard", new { area = "Admin" });
 
         return View(new AdminLoginViewModel { ReturnUrl = returnUrl });
     }
@@ -67,7 +67,7 @@ public class AccountController : Controller
         if (!string.IsNullOrWhiteSpace(model.ReturnUrl) && Url.IsLocalUrl(model.ReturnUrl))
             return LocalRedirect(model.ReturnUrl);
 
-        return RedirectToAction("Index", "Admin");
+        return RedirectToAction("Index", "Dashboard", new { area = "Admin" });
     }
 
     [Authorize]
@@ -76,7 +76,7 @@ public class AccountController : Controller
     public async Task<IActionResult> Logout()
     {
         await HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
-        return RedirectToAction(nameof(Login));
+        return RedirectToAction("Index", "Home");
     }
 
     [AllowAnonymous]

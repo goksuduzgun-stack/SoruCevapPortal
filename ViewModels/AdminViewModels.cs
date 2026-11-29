@@ -7,6 +7,17 @@ public class AdminDashboardViewModel
     public int QuestionCount { get; set; }
     public int AnswerCount { get; set; }
     public int CategoryCount { get; set; }
+    public int UnansweredCount { get; set; }
+    public List<AdminRecentQuestionViewModel> RecentQuestions { get; set; } = new();
+}
+
+public class AdminRecentQuestionViewModel
+{
+    public int Id { get; set; }
+    public string Title { get; set; } = string.Empty;
+    public string CategoryName { get; set; } = string.Empty;
+    public int AnswerCount { get; set; }
+    public DateTime CreatedAt { get; set; }
 }
 
 public class AdminCategoryItemViewModel
@@ -18,7 +29,8 @@ public class AdminCategoryItemViewModel
 
 public class AdminCategoryManagementViewModel
 {
-    [Required, StringLength(80)]
+    [Required(ErrorMessage = "Kategori adı zorunludur.")]
+    [StringLength(80, ErrorMessage = "Kategori adı en fazla 80 karakter olabilir.")]
     [Display(Name = "Kategori adı")]
     public string NewCategoryName { get; set; } = string.Empty;
 

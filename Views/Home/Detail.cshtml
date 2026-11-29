@@ -1,0 +1,39 @@
+@model SoruCevapPortal.ViewModels.QuestionDetailViewModel
+@{
+    ViewData["Title"] = Model.Title;
+}
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a asp-action="Index">Ana Sayfa</a></li>
+        <li class="breadcrumb-item"><a asp-action="Index" asp-route-categoryId="@Model.CategoryId">@Model.CategoryName</a></li>
+        <li class="breadcrumb-item active" aria-current="page">Soru</li>
+    </ol>
+</nav>
+
+<article class="card shadow-sm mb-4">
+    <div class="card-body p-4">
+        <h1 class="h3">@Model.Title</h1>
+        <div class="mb-3">
+            <span class="badge category-badge">@Model.CategoryName</span>
+            <span class="small text-muted ms-2">@Model.CreatedAt.ToLocalTime().ToString("dd.MM.yyyy HH:mm")</span>
+        </div>
+        <p class="question-body mb-0">@Model.Content</p>
+    </div>
+</article>
+
+<h2 class="h5 mb-3">@Model.Answers.Count Cevap</h2>
+@foreach (var answer in Model.Answers)
+{
+    <div class="card answer-card shadow-sm mb-3">
+        <div class="card-body">
+            <p class="question-body mb-2">@answer.Content</p>
+            <div class="small text-muted">@answer.CreatedAt.ToLocalTime().ToString("dd.MM.yyyy HH:mm")</div>
+        </div>
+    </div>
+}
+@if (Model.Answers.Count == 0)
+{
+    <div class="alert alert-light border">Bu soruya henüz cevap verilmemiş.</div>
+}
+
+<a asp-action="Index" class="btn btn-outline-primary mt-2">&larr; Tüm sorulara dön</a>

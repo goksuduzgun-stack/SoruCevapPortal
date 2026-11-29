@@ -1,0 +1,171 @@
+@{
+    var controller = ViewContext.RouteData.Values["controller"]?.ToString();
+    string Active(string name) => string.Equals(controller, name, StringComparison.OrdinalIgnoreCase) ? "active" : "";
+}
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <title>@ViewData["Title"] - Soru-Cevap Yönetim Paneli</title>
+
+    <!-- SB Admin 2 (Start Bootstrap) - Bootstrap 4.6 tabanlı yönetici şablonu -->
+    <link href="~/sb-admin-2/vendor/fontawesome-free/css/all.min.css" rel="stylesheet" type="text/css">
+    <link href="~/sb-admin-2/css/sb-admin-2.min.css" rel="stylesheet">
+    <link href="~/css/admin.css" rel="stylesheet" asp-append-version="true">
+</head>
+<body id="page-top">
+    <div id="wrapper">
+
+        <!-- Sidebar -->
+        <ul class="navbar-nav bg-gradient-primary sidebar sidebar-dark accordion" id="accordionSidebar">
+            <a class="sidebar-brand d-flex align-items-center justify-content-center" asp-area="Admin" asp-controller="Dashboard" asp-action="Index">
+                <div class="sidebar-brand-icon rotate-n-15">
+                    <i class="fas fa-question-circle"></i>
+                </div>
+                <div class="sidebar-brand-text mx-3">Soru-Cevap <sup>Admin</sup></div>
+            </a>
+
+            <hr class="sidebar-divider my-0">
+
+            <li class="nav-item @Active("Dashboard")">
+                <a class="nav-link" asp-area="Admin" asp-controller="Dashboard" asp-action="Index">
+                    <i class="fas fa-fw fa-tachometer-alt"></i>
+                    <span>Gösterge Paneli</span>
+                </a>
+            </li>
+
+            <hr class="sidebar-divider">
+            <div class="sidebar-heading">İçerik Yönetimi</div>
+
+            <li class="nav-item @Active("Questions")">
+                <a class="nav-link" asp-area="Admin" asp-controller="Questions" asp-action="Index">
+                    <i class="fas fa-fw fa-question"></i>
+                    <span>Sorular</span>
+                </a>
+            </li>
+            <li class="nav-item @Active("Answers")">
+                <a class="nav-link" asp-area="Admin" asp-controller="Answers" asp-action="Index">
+                    <i class="fas fa-fw fa-comments"></i>
+                    <span>Cevaplar</span>
+                </a>
+            </li>
+            <li class="nav-item @Active("Categories")">
+                <a class="nav-link" asp-area="Admin" asp-controller="Categories" asp-action="Index">
+                    <i class="fas fa-fw fa-folder"></i>
+                    <span>Kategoriler</span>
+                </a>
+            </li>
+
+            <hr class="sidebar-divider">
+            <div class="sidebar-heading">Site</div>
+
+            <li class="nav-item">
+                <a class="nav-link" asp-area="" asp-controller="Home" asp-action="Index" target="_blank">
+                    <i class="fas fa-fw fa-globe"></i>
+                    <span>Siteyi Görüntüle</span>
+                </a>
+            </li>
+
+            <hr class="sidebar-divider d-none d-md-block">
+
+            <div class="text-center d-none d-md-inline">
+                <button class="rounded-circle border-0" id="sidebarToggle" aria-label="Menüyü daralt"></button>
+            </div>
+        </ul>
+        <!-- End of Sidebar -->
+
+        <div id="content-wrapper" class="d-flex flex-column">
+            <div id="content">
+
+                <!-- Topbar -->
+                <nav class="navbar navbar-expand navbar-light bg-white topbar mb-4 static-top shadow">
+                    <button id="sidebarToggleTop" class="btn btn-link d-md-none rounded-circle mr-3" aria-label="Menüyü aç">
+                        <i class="fa fa-bars"></i>
+                    </button>
+
+                    <ul class="navbar-nav ml-auto">
+                        <div class="topbar-divider d-none d-sm-block"></div>
+                        <li class="nav-item dropdown no-arrow">
+                            <a class="nav-link dropdown-toggle" href="#" id="userDropdown" role="button"
+                               data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                <span class="mr-2 d-none d-lg-inline text-gray-600 small">@User.Identity?.Name</span>
+                                <img class="img-profile rounded-circle" src="~/sb-admin-2/img/undraw_profile.svg" alt="Profil">
+                            </a>
+                            <div class="dropdown-menu dropdown-menu-right shadow animated--grow-in" aria-labelledby="userDropdown">
+                                <a class="dropdown-item" asp-area="" asp-controller="Home" asp-action="Index" target="_blank">
+                                    <i class="fas fa-globe fa-sm fa-fw mr-2 text-gray-400"></i> Siteyi Görüntüle
+                                </a>
+                                <div class="dropdown-divider"></div>
+                                <a class="dropdown-item" href="#" data-toggle="modal" data-target="#logoutModal">
+                                    <i class="fas fa-sign-out-alt fa-sm fa-fw mr-2 text-gray-400"></i> Çıkış Yap
+                                </a>
+                            </div>
+                        </li>
+                    </ul>
+                </nav>
+                <!-- End of Topbar -->
+
+                <div class="container-fluid">
+                    @if (TempData["StatusMessage"] is string status)
+                    {
+                        <div class="alert alert-success alert-dismissible fade show" role="alert">
+                            <i class="fas fa-check-circle mr-1"></i> @status
+                            <button type="button" class="close" data-dismiss="alert" aria-label="Kapat"><span aria-hidden="true">&times;</span></button>
+                        </div>
+                    }
+                    @if (TempData["ErrorMessage"] is string error)
+                    {
+                        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                            <i class="fas fa-exclamation-circle mr-1"></i> @error
+                            <button type="button" class="close" data-dismiss="alert" aria-label="Kapat"><span aria-hidden="true">&times;</span></button>
+                        </div>
+                    }
+                    @RenderBody()
+                </div>
+            </div>
+
+            <footer class="sticky-footer bg-white">
+                <div class="container my-auto">
+                    <div class="copyright text-center my-auto">
+                        <span>Soru-Cevap Portalı &copy; @DateTime.Now.Year · Yönetim Paneli</span>
+                    </div>
+                </div>
+            </footer>
+        </div>
+    </div>
+
+    <a class="scroll-to-top rounded" href="#page-top" aria-label="Yukarı çık">
+        <i class="fas fa-angle-up"></i>
+    </a>
+
+    <!-- Logout Modal -->
+    <div class="modal fade" id="logoutModal" tabindex="-1" role="dialog" aria-labelledby="logoutModalLabel" aria-hidden="true">
+        <div class="modal-dialog" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="logoutModalLabel">Çıkış yapmak istiyor musunuz?</h5>
+                    <button class="close" type="button" data-dismiss="modal" aria-label="Kapat">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body">Oturumu sonlandırmak için "Çıkış Yap" butonuna basın.</div>
+                <div class="modal-footer">
+                    <button class="btn btn-secondary" type="button" data-dismiss="modal">Vazgeç</button>
+                    <form asp-area="" asp-controller="Account" asp-action="Logout" method="post" class="d-inline">
+                        @Html.AntiForgeryToken()
+                        <button type="submit" class="btn btn-primary">Çıkış Yap</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="~/sb-admin-2/vendor/jquery/jquery.min.js"></script>
+    <script src="~/sb-admin-2/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
+    <script src="~/sb-admin-2/vendor/jquery-easing/jquery.easing.min.js"></script>
+    <script src="~/sb-admin-2/js/sb-admin-2.min.js"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

@@ -1,0 +1,56 @@
+@model List<Question>
+@{
+    ViewData["Title"] = "Sorular";
+    var categories = ViewBag.Categories as Microsoft.AspNetCore.Mvc.Rendering.SelectList;
+}
+<div class="d-sm-flex align-items-center justify-content-between mb-4">
+    <h1 class="h3 mb-0 text-gray-800">Sorular</h1>
+    <a asp-action="Add" class="btn btn-sm btn-primary shadow-sm"><i class="fas fa-plus fa-sm text-white-50"></i> Yeni Soru</a>
+</div>
+
+<div class="card shadow mb-4">
+    <div class="card-header py-3">
+        <form method="get" class="form-row align-items-center" id="questionFilter">
+            <div class="col-md-7 mb-2 mb-md-0">
+                <label for="questionSearch" class="sr-only">Sorularda ara</label>
+                <div class="input-group">
+                    <div class="input-group-prepend"><span class="input-group-text"><i class="fas fa-search"></i></span></div>
+                    <input id="questionSearch" name="search" value="@ViewBag.Search" class="form-control" placeholder="Başlık veya içerikte ara (AJAX)" autocomplete="off" />
+                </div>
+            </div>
+            <div class="col-md-3 mb-2 mb-md-0">
+                <label for="categoryId" class="sr-only">Kategori</label>
+                <select id="categoryId" name="categoryId" asp-items="categories" class="custom-select">
+                    <option value="">Tüm kategoriler</option>
+                </select>
+            </div>
+            <div class="col-md-2"><button class="btn btn-outline-primary btn-block">Filtrele</button></div>
+        </form>
+    </div>
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead class="thead-light"><tr><th>Başlık</th><th>Kategori</th><th>Cevap</th><th>Eklenme tarihi</th><th class="text-right">İşlem</th></tr></thead>
+                <tbody id="questionRows">
+                @foreach (var question in Model)
+                {
+                    <tr>
+                        <td>@question.Title</td>
+                        <td><span class="badge badge-info">@question.Category?.Name</span></td>
+                        <td>@question.Answers.Count</td>
+                        <td class="text-nowrap">@question.CreatedAt.ToLocalTime().ToString("dd.MM.yyyy HH:mm")</td>
+                        <td class="text-right text-nowrap">
+                            <a asp-action="Update" asp-route-id="@question.Id" class="btn btn-sm btn-outline-primary mr-1">Düzenle</a>
+                            <a asp-action="Delete" asp-route-id="@question.Id" class="btn btn-sm btn-outline-danger">Sil</a>
+                        </td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+        <p id="emptyQuestions" class="text-muted text-center py-4 mb-0" hidden>Aramanızla eşleşen soru bulunamadı.</p>
+    </div>
+</div>
+@section Scripts {
+    <script src="~/js/admin-questions.js" asp-append-version="true"></script>
+}

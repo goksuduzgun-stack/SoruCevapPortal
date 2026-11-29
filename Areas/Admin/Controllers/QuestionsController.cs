@@ -3,9 +3,11 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using SoruCevapPortal.Models;
 using SoruCevapPortal.Repositories;
+using SoruCevapPortal.ViewModels;
 
-namespace SoruCevapPortal.Controllers;
+namespace SoruCevapPortal.Areas.Admin.Controllers;
 
+[Area("Admin")]
 [Authorize]
 public class QuestionsController : Controller
 {
@@ -44,27 +46,32 @@ public class QuestionsController : Controller
 
     public async Task<IActionResult> Add()
     {
-        await SetCategoriesAsync();
-        return View(new Question());
+        var model = new QuestionFormViewModel();
+        await FillCategoriesAsync(model);
+        return View(model);
     }
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Add([Bind("Title,Content,CategoryId")] Question model)
+    public async Task<IActionResult> Add(QuestionFormViewModel model)
     {
-        if (!await CategoryExistsAsync(model.CategoryId))
+        if (model.CategoryId > 0 && !await CategoryExistsAsync(model.CategoryId))
             ModelState.AddModelError(nameof(model.CategoryId), "Bir kategori seçin.");
 
         if (!ModelState.IsValid)
         {
-            await SetCategoriesAsync(model.CategoryId);
+            await FillCategoriesAsync(model);
             return View(model);
         }
 
-        model.Title = model.Title.Trim();
-        model.Content = model.Content.Trim();
-        model.CreatedAt = DateTime.UtcNow;
-        await _questionRepository.AddAsync(model);
+        var question = new Question
+        {
+            Title = model.Title.Trim(),
+            Content = model.Content.Trim(),
+            CategoryId = model.CategoryId,
+            CreatedAt = DateTime.UtcNow
+        };
+        await _questionRepository.AddAsync(question);
         TempData["StatusMessage"] = "Soru eklendi.";
         return RedirectToAction(nameof(Index));
     }
@@ -75,26 +82,40 @@ public class QuestionsController : Controller
         if (question == null)
             return NotFound();
 
-        await SetCategoriesAsync(question.CategoryId);
-        return View(question);
+        var model = new QuestionFormViewModel
+        {
+            Id = question.Id,
+            Title = question.Title,
+            Content = question.Content,
+            CategoryId = question.CategoryId
+        };
+        await FillCategoriesAsync(model);
+        return View(model);
     }
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Update(int id, [Bind("Title,Content,CategoryId")] Question model)
+    public async Task<IActionResult> Update(int id, QuestionFormViewModel model)
     {
-        if (!await CategoryExistsAsync(model.CategoryId))
+        model.Id = id;
+
+        if (model.CategoryId > 0 && !await CategoryExistsAsync(model.CategoryId))
             ModelState.AddModelError(nameof(model.CategoryId), "Bir kategori seçin.");
 
         if (!ModelState.IsValid)
         {
-            model.Id = id;
-            await SetCategoriesAsync(model.CategoryId);
+            await FillCategoriesAsync(model);
             return View(model);
         }
 
-        model.Id = id;
-        if (!await _questionRepository.UpdateAsync(model))
+        var question = new Question
+        {
+            Id = id,
+            Title = model.Title.Trim(),
+            Content = model.Content.Trim(),
+            CategoryId = model.CategoryId
+        };
+        if (!await _questionRepository.UpdateAsync(question))
             return NotFound();
 
         TempData["StatusMessage"] = "Soru güncellendi.";
@@ -124,10 +145,13 @@ public class QuestionsController : Controller
     private async Task<bool> CategoryExistsAsync(int id) =>
         await _categoryRepository.GetByIdAsync(id) != null;
 
-    private async Task SetCategoriesAsync(int? selectedId = null)
+    private async Task FillCategoriesAsync(QuestionFormViewModel model)
     {
         var categories = await _categoryRepository.GetAllAsync();
-        ViewBag.Categories = new SelectList(categories.OrderBy(category => category.Name), "Id", "Name", selectedId);
+        model.Categories = categories
+            .OrderBy(category => category.Name)
+            .Select(category => new SelectListItem(category.Name, category.Id.ToString()))
+            .ToList();
     }
 
     private async Task<SelectList> GetCategoriesAsync(int? selectedId = null)

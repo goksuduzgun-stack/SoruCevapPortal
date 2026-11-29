@@ -1,0 +1,19 @@
+@model Question
+@{
+    ViewData["Title"] = "Soruyu Sil";
+}
+<h1 class="h3 mb-4 text-gray-800">Soruyu Sil</h1>
+<div class="card shadow border-left-danger mb-4">
+    <div class="card-body">
+        <h5 class="text-danger font-weight-bold">Bu soruyu silmek istiyor musunuz?</h5>
+        <p class="font-weight-bold mb-1">@Model.Title</p>
+        <p class="text-muted">@Model.Category?.Name · @Model.CreatedAt.ToLocalTime().ToString("dd.MM.yyyy HH:mm")</p>
+        <div class="alert alert-warning"><i class="fas fa-exclamation-triangle mr-1"></i> Bu işlem bu soruya bağlı @Model.Answers.Count cevabı da siler.</div>
+        <form asp-action="DeleteConfirmed" method="post">
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="id" value="@Model.Id" />
+            <button class="btn btn-danger"><i class="fas fa-trash mr-1"></i> Evet, Sil</button>
+            <a asp-action="Index" class="btn btn-secondary">Vazgeç</a>
+        </form>
+    </div>
+</div>

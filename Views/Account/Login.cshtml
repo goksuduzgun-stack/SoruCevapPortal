@@ -2,29 +2,29 @@
 @{
     ViewData["Title"] = "Yönetici Girişi";
 }
-<div class="login-card card mx-auto">
-    <div class="card-body p-4 p-md-5">
-        <h1 class="h3 mb-2">Yönetici girişi</h1>
-        <p class="text-secondary mb-4">Soru-Cevap Portalı yönetim paneline giriş yapın.</p>
-        <form asp-action="Login" method="post">
-            @Html.AntiForgeryToken()
-            <input asp-for="ReturnUrl" type="hidden" />
-            <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
-            <div class="mb-3">
-                <label asp-for="Username" class="form-label"></label>
-                <input asp-for="Username" class="form-control" autocomplete="username" />
-                <span asp-validation-for="Username" class="text-danger"></span>
-            </div>
-            <div class="mb-4">
-                <label asp-for="Password" class="form-label"></label>
-                <input asp-for="Password" class="form-control" autocomplete="current-password" />
-                <span asp-validation-for="Password" class="text-danger"></span>
-            </div>
-            <button type="submit" class="btn btn-primary w-100">Giriş Yap</button>
-        </form>
-        <div class="small text-muted mt-4">
-            İlk kurulum için README dosyasındaki yönetici hesabı ayarlarını uygulayın.
-        </div>
+<div class="text-center">
+    <i class="fas fa-user-shield fa-3x text-primary mb-3"></i>
+    <h1 class="h4 text-gray-900 mb-1">Yönetici Girişi</h1>
+    <p class="text-gray-600 small mb-4">Soru-Cevap Portalı yönetim paneline giriş yapın.</p>
+</div>
+<form asp-action="Login" method="post" class="user">
+    @Html.AntiForgeryToken()
+    <input asp-for="ReturnUrl" type="hidden" />
+    <div asp-validation-summary="ModelOnly" class="alert alert-danger small"></div>
+    <div class="form-group">
+        <label asp-for="Username" class="sr-only"></label>
+        <input asp-for="Username" class="form-control form-control-user" placeholder="Kullanıcı adı" autocomplete="username" />
+        <span asp-validation-for="Username" class="text-danger small"></span>
     </div>
+    <div class="form-group">
+        <label asp-for="Password" class="sr-only"></label>
+        <input asp-for="Password" class="form-control form-control-user" placeholder="Şifre" autocomplete="current-password" />
+        <span asp-validation-for="Password" class="text-danger small"></span>
+    </div>
+    <button type="submit" class="btn btn-primary btn-user btn-block">Giriş Yap</button>
+</form>
+<hr>
+<div class="text-center">
+    <a class="small" asp-controller="Home" asp-action="Index"><i class="fas fa-arrow-left mr-1"></i> Siteye dön</a>
 </div>
 @section Scripts { <partial name="_ValidationScriptsPartial" /> }

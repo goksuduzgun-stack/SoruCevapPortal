@@ -1,0 +1,98 @@
+@model AdminDashboardViewModel
+@{
+    ViewData["Title"] = "Gösterge Paneli";
+}
+<div class="d-sm-flex align-items-center justify-content-between mb-4">
+    <h1 class="h3 mb-0 text-gray-800">Gösterge Paneli</h1>
+    <a asp-controller="Questions" asp-action="Add" class="d-none d-sm-inline-block btn btn-sm btn-primary shadow-sm">
+        <i class="fas fa-plus fa-sm text-white-50"></i> Yeni Soru Ekle
+    </a>
+</div>
+
+<div class="row">
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="card border-left-primary shadow h-100 py-2">
+            <div class="card-body">
+                <div class="row no-gutters align-items-center">
+                    <div class="col mr-2">
+                        <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">Sorular</div>
+                        <div class="h5 mb-0 font-weight-bold text-gray-800" data-stat="questions">@Model.QuestionCount</div>
+                    </div>
+                    <div class="col-auto"><i class="fas fa-question fa-2x text-gray-300"></i></div>
+                </div>
+                <a asp-controller="Questions" asp-action="Index" class="small stretched-link">Soruları yönet</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="card border-left-success shadow h-100 py-2">
+            <div class="card-body">
+                <div class="row no-gutters align-items-center">
+                    <div class="col mr-2">
+                        <div class="text-xs font-weight-bold text-success text-uppercase mb-1">Cevaplar</div>
+                        <div class="h5 mb-0 font-weight-bold text-gray-800" data-stat="answers">@Model.AnswerCount</div>
+                    </div>
+                    <div class="col-auto"><i class="fas fa-comments fa-2x text-gray-300"></i></div>
+                </div>
+                <a asp-controller="Answers" asp-action="Index" class="small stretched-link">Cevapları yönet</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="card border-left-info shadow h-100 py-2">
+            <div class="card-body">
+                <div class="row no-gutters align-items-center">
+                    <div class="col mr-2">
+                        <div class="text-xs font-weight-bold text-info text-uppercase mb-1">Kategoriler</div>
+                        <div class="h5 mb-0 font-weight-bold text-gray-800" data-stat="categories">@Model.CategoryCount</div>
+                    </div>
+                    <div class="col-auto"><i class="fas fa-folder fa-2x text-gray-300"></i></div>
+                </div>
+                <a asp-controller="Categories" asp-action="Index" class="small stretched-link">Kategorileri yönet</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="card border-left-warning shadow h-100 py-2">
+            <div class="card-body">
+                <div class="row no-gutters align-items-center">
+                    <div class="col mr-2">
+                        <div class="text-xs font-weight-bold text-warning text-uppercase mb-1">Cevapsız Sorular</div>
+                        <div class="h5 mb-0 font-weight-bold text-gray-800">@Model.UnansweredCount</div>
+                    </div>
+                    <div class="col-auto"><i class="fas fa-hourglass-half fa-2x text-gray-300"></i></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card shadow mb-4">
+    <div class="card-header py-3 d-flex align-items-center justify-content-between">
+        <h6 class="m-0 font-weight-bold text-primary">Son Eklenen Sorular</h6>
+        <a asp-controller="Questions" asp-action="Index" class="small">Tümünü gör &rarr;</a>
+    </div>
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead class="thead-light"><tr><th>Başlık</th><th>Kategori</th><th>Cevap</th><th>Tarih</th><th></th></tr></thead>
+                <tbody>
+                @foreach (var question in Model.RecentQuestions)
+                {
+                    <tr>
+                        <td>@question.Title</td>
+                        <td><span class="badge badge-info">@question.CategoryName</span></td>
+                        <td>@question.AnswerCount</td>
+                        <td class="text-nowrap">@question.CreatedAt.ToLocalTime().ToString("dd.MM.yyyy HH:mm")</td>
+                        <td class="text-right"><a asp-controller="Questions" asp-action="Update" asp-route-id="@question.Id" class="btn btn-sm btn-outline-primary"><i class="fas fa-edit"></i></a></td>
+                    </tr>
+                }
+                @if (Model.RecentQuestions.Count == 0)
+                {
+                    <tr><td colspan="5" class="text-center text-muted py-4">Henüz soru yok.</td></tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,79 @@
+@model SoruCevapPortal.ViewModels.HomeIndexViewModel
+@{
+    ViewData["Title"] = Model.CategoryName ?? "Ana Sayfa";
+}
+<section class="hero rounded-3 p-4 p-md-5 mb-4 text-white">
+    <h1 class="display-6 fw-bold mb-2">Merak ettiğin her şeyin cevabı burada</h1>
+    <p class="lead mb-4">Yazılım, donanım ve daha fazlası hakkında soruları incele, cevapları oku.</p>
+    <form asp-action="Index" method="get" class="row g-2">
+        @if (Model.CategoryId.HasValue)
+        {
+            <input type="hidden" name="categoryId" value="@Model.CategoryId" />
+        }
+        <div class="col-md-9">
+            <label for="heroSearch" class="visually-hidden">Sorularda ara</label>
+            <input id="heroSearch" name="search" value="@Model.Search" class="form-control form-control-lg" placeholder="Soru ara..." />
+        </div>
+        <div class="col-md-3 d-grid"><button class="btn btn-light btn-lg fw-semibold">Ara</button></div>
+    </form>
+</section>
+
+<div class="row g-4">
+    <aside class="col-lg-3">
+        <div class="card shadow-sm">
+            <div class="card-header bg-white fw-semibold">Kategoriler</div>
+            <div class="list-group list-group-flush">
+                <a asp-action="Index" class="list-group-item list-group-item-action d-flex justify-content-between @(Model.CategoryId == null ? "active" : "")">
+                    Tümü <span class="badge bg-secondary rounded-pill">@Model.TotalQuestionCount</span>
+                </a>
+                @foreach (var category in Model.Categories)
+                {
+                    <a asp-action="Index" asp-route-categoryId="@category.Id"
+                       class="list-group-item list-group-item-action d-flex justify-content-between @(Model.CategoryId == category.Id ? "active" : "")">
+                        @category.Name <span class="badge bg-secondary rounded-pill">@category.QuestionCount</span>
+                    </a>
+                }
+            </div>
+        </div>
+    </aside>
+
+    <div class="col-lg-9">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h2 class="h4 mb-0">
+                @(Model.CategoryName ?? "Son Sorular")
+                @if (!string.IsNullOrWhiteSpace(Model.Search))
+                {
+                    <small class="text-muted fs-6">· "@Model.Search" için sonuçlar</small>
+                }
+            </h2>
+            <span class="text-muted small">@Model.Questions.Count soru</span>
+        </div>
+
+        @foreach (var question in Model.Questions)
+        {
+            <article class="card question-card shadow-sm mb-3">
+                <div class="card-body">
+                    <div class="d-flex gap-3">
+                        <div class="answer-count text-center flex-shrink-0 @(question.AnswerCount > 0 ? "has-answers" : "")">
+                            <div class="fs-4 fw-bold">@question.AnswerCount</div>
+                            <div class="small">cevap</div>
+                        </div>
+                        <div class="flex-grow-1">
+                            <h3 class="h5 mb-1">
+                                <a asp-action="Detail" asp-route-id="@question.Id" class="stretched-link text-decoration-none">@question.Title</a>
+                            </h3>
+                            <p class="text-muted mb-2">@question.Excerpt</p>
+                            <span class="badge category-badge">@question.CategoryName</span>
+                            <span class="small text-muted ms-2">@question.CreatedAt.ToLocalTime().ToString("dd.MM.yyyy HH:mm")</span>
+                        </div>
+                    </div>
+                </div>
+            </article>
+        }
+
+        @if (Model.Questions.Count == 0)
+        {
+            <div class="alert alert-info">Aramanızla eşleşen soru bulunamadı.</div>
+        }
+    </div>
+</div>

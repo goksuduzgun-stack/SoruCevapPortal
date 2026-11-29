@@ -1,0 +1,16 @@
+@model QuestionFormViewModel
+@{
+    ViewData["Title"] = "Soru Ekle";
+}
+<h1 class="h3 mb-4 text-gray-800">Soru Ekle</h1>
+<div class="card shadow mb-4">
+    <div class="card-body">
+        <form asp-action="Add" method="post">
+            @Html.AntiForgeryToken()
+            <partial name="_QuestionForm" model="Model" />
+            <button type="submit" class="btn btn-primary"><i class="fas fa-save mr-1"></i> Ekle</button>
+            <a asp-action="Index" class="btn btn-secondary">Vazgeç</a>
+        </form>
+    </div>
+</div>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

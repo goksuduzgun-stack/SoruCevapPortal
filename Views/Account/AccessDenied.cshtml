@@ -1,8 +1,10 @@
 @{
     ViewData["Title"] = "Erişim Engellendi";
 }
-<div class="alert alert-warning">
-    <h1 class="h4">Erişim engellendi</h1>
-    <p class="mb-0">Bu sayfayı görüntülemek için yönetici olarak giriş yapmalısınız.</p>
+<div class="text-center">
+    <i class="fas fa-ban fa-3x text-danger mb-3"></i>
+    <h1 class="h4 text-gray-900 mb-2">Erişim engellendi</h1>
+    <p class="text-gray-600 mb-4">Bu sayfayı görüntülemek için yönetici olarak giriş yapmalısınız.</p>
+    <a asp-action="Login" class="btn btn-primary btn-user btn-block">Giriş sayfasına dön</a>
+    <a asp-controller="Home" asp-action="Index" class="btn btn-light btn-user btn-block">Siteye dön</a>
 </div>
-<a asp-action="Login" class="btn btn-primary">Giriş sayfasına dön</a>

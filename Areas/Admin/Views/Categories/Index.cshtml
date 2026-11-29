@@ -1,0 +1,56 @@
+@model AdminCategoryManagementViewModel
+@{
+    ViewData["Title"] = "Kategoriler";
+}
+<h1 class="h3 mb-4 text-gray-800">Kategoriler</h1>
+
+<div class="row">
+    <div class="col-lg-4">
+        <div class="card shadow mb-4">
+            <div class="card-header py-3"><h6 class="m-0 font-weight-bold text-primary">Yeni Kategori</h6></div>
+            <div class="card-body">
+                <form asp-action="Add" method="post">
+                    @Html.AntiForgeryToken()
+                    <div class="form-group">
+                        <label asp-for="NewCategoryName"></label>
+                        <input asp-for="NewCategoryName" class="form-control" />
+                        <span asp-validation-for="NewCategoryName" class="text-danger small"></span>
+                    </div>
+                    <button class="btn btn-primary btn-block"><i class="fas fa-plus mr-1"></i> Kategori Ekle</button>
+                </form>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-8">
+        <div class="card shadow mb-4">
+            <div class="card-header py-3"><h6 class="m-0 font-weight-bold text-primary">Kategori Listesi</h6></div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table mb-0">
+                        <thead class="thead-light"><tr><th>Kategori adı</th><th>Soru sayısı</th><th></th></tr></thead>
+                        <tbody>
+                        @foreach (var category in Model.Categories)
+                        {
+                            <tr>
+                                <td>@category.Name</td>
+                                <td>@category.QuestionCount</td>
+                                <td class="text-right">
+                                    <form asp-action="Delete" method="post" class="d-inline">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="id" value="@category.Id" />
+                                        <button class="btn btn-sm btn-outline-danger" disabled="@(category.QuestionCount > 0)"
+                                                title="@(category.QuestionCount > 0 ? "İçinde soru olan kategori silinemez" : "Sil")">
+                                            <i class="fas fa-trash"></i>
+                                        </button>
+                                    </form>
+                                </td>
+                            </tr>
+                        }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

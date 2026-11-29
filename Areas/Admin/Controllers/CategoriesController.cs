@@ -4,68 +4,52 @@ using SoruCevapPortal.Models;
 using SoruCevapPortal.Repositories;
 using SoruCevapPortal.ViewModels;
 
-namespace SoruCevapPortal.Controllers;
+namespace SoruCevapPortal.Areas.Admin.Controllers;
 
+[Area("Admin")]
 [Authorize]
-public class AdminController : Controller
+public class CategoriesController : Controller
 {
     private readonly QuestionRepository _questionRepository;
-    private readonly IRepository<Answer> _answerRepository;
     private readonly IRepository<Category> _categoryRepository;
 
-    public AdminController(
+    public CategoriesController(
         QuestionRepository questionRepository,
-        IRepository<Answer> answerRepository,
         IRepository<Category> categoryRepository)
     {
         _questionRepository = questionRepository;
-        _answerRepository = answerRepository;
         _categoryRepository = categoryRepository;
     }
 
     public async Task<IActionResult> Index()
-    {
-        var questions = await _questionRepository.GetListAsync();
-        var answers = await _answerRepository.GetAllAsync();
-        var categories = await _categoryRepository.GetAllAsync();
-
-        return View(new AdminDashboardViewModel
-        {
-            QuestionCount = questions.Count,
-            AnswerCount = answers.Count,
-            CategoryCount = categories.Count
-        });
-    }
-
-    public async Task<IActionResult> Categories()
     {
         return View(await BuildCategoryManagement(string.Empty));
     }
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> AddCategory(AdminCategoryManagementViewModel model)
+    public async Task<IActionResult> Add(AdminCategoryManagementViewModel model)
     {
         if (!ModelState.IsValid)
-            return View(nameof(Categories), await BuildCategoryManagement(model.NewCategoryName));
+            return View(nameof(Index), await BuildCategoryManagement(model.NewCategoryName));
 
         var categories = await _categoryRepository.GetAllAsync();
         if (categories.Any(category =>
             string.Equals(category.Name, model.NewCategoryName.Trim(), StringComparison.OrdinalIgnoreCase)))
         {
             ModelState.AddModelError(nameof(model.NewCategoryName), "Bu kategori zaten var.");
-            return View(nameof(Categories), await BuildCategoryManagement(model.NewCategoryName));
+            return View(nameof(Index), await BuildCategoryManagement(model.NewCategoryName));
         }
 
         await _categoryRepository.AddAsync(new Category { Name = model.NewCategoryName.Trim() });
         await _categoryRepository.SaveAsync();
         TempData["StatusMessage"] = "Kategori eklendi.";
-        return RedirectToAction(nameof(Categories));
+        return RedirectToAction(nameof(Index));
     }
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> DeleteCategory(int id)
+    public async Task<IActionResult> Delete(int id)
     {
         var category = await _categoryRepository.GetByIdAsync(id);
         if (category == null)
@@ -75,13 +59,13 @@ public class AdminController : Controller
         if (questions.Any(question => question.CategoryId == id))
         {
             TempData["ErrorMessage"] = "Bu kategoride soru olduğu için kategori silinemedi.";
-            return RedirectToAction(nameof(Categories));
+            return RedirectToAction(nameof(Index));
         }
 
         _categoryRepository.Remove(category);
         await _categoryRepository.SaveAsync();
         TempData["StatusMessage"] = "Kategori silindi.";
-        return RedirectToAction(nameof(Categories));
+        return RedirectToAction(nameof(Index));
     }
 
     private async Task<AdminCategoryManagementViewModel> BuildCategoryManagement(string newCategoryName)
