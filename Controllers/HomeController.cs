@@ -8,20 +8,18 @@ namespace SoruCevapPortal.Controllers;
 
 public class HomeController : Controller
 {
-    private readonly QuestionRepository _questionRepository;
-    private readonly IRepository<Category> _categoryRepository;
+    private readonly Repository _repository;
 
-    public HomeController(QuestionRepository questionRepository, IRepository<Category> categoryRepository)
+    public HomeController(Repository repository)
     {
-        _questionRepository = questionRepository;
-        _categoryRepository = categoryRepository;
+        _repository = repository;
     }
 
-    public async Task<IActionResult> Index(string? search, int? categoryId)
+    public IActionResult Index(string? search, int? categoryId)
     {
-        var allQuestions = _questionRepository.GetList();
-        var filtered = _questionRepository.Search(search, categoryId);
-        var categories = await _categoryRepository.GetAllAsync();
+        var allQuestions = _repository.GetQuestions();
+        var filtered = _repository.SearchQuestions(search, categoryId);
+        var categories = _repository.GetCategories();
 
         return View(new HomeIndexViewModel
         {
@@ -51,7 +49,7 @@ public class HomeController : Controller
 
     public IActionResult Detail(int id)
     {
-        var question = _questionRepository.GetById(id);
+        var question = _repository.GetQuestionById(id);
         if (question == null)
             return NotFound();
 

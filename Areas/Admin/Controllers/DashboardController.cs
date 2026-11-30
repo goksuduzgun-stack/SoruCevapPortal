@@ -1,6 +1,5 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using SoruCevapPortal.Models;
 using SoruCevapPortal.Repositories;
 using SoruCevapPortal.ViewModels;
 
@@ -10,29 +9,22 @@ namespace SoruCevapPortal.Areas.Admin.Controllers;
 [Authorize]
 public class DashboardController : Controller
 {
-    private readonly QuestionRepository _questionRepository;
-    private readonly AnswerRepository _answerRepository;
-    private readonly IRepository<Category> _categoryRepository;
+    private readonly Repository _repository;
 
-    public DashboardController(
-        QuestionRepository questionRepository,
-        AnswerRepository answerRepository,
-        IRepository<Category> categoryRepository)
+    public DashboardController(Repository repository)
     {
-        _questionRepository = questionRepository;
-        _answerRepository = answerRepository;
-        _categoryRepository = categoryRepository;
+        _repository = repository;
     }
 
-    public async Task<IActionResult> Index()
+    public IActionResult Index()
     {
-        var questions = _questionRepository.GetList();
-        var categories = await _categoryRepository.GetAllAsync();
+        var questions = _repository.GetQuestions();
+        var categories = _repository.GetCategories();
 
         return View(new AdminDashboardViewModel
         {
             QuestionCount = questions.Count,
-            AnswerCount = _answerRepository.Count(),
+            AnswerCount = _repository.GetAnswerCount(),
             CategoryCount = categories.Count,
             UnansweredCount = questions.Count(q => q.Answers.Count == 0),
             RecentQuestions = questions

@@ -23,9 +23,7 @@ builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationSc
     options.SlidingExpiration = true;
 });
 builder.Services.AddControllersWithViews();
-builder.Services.AddScoped(typeof(IRepository<>), typeof(Repository<>));
-builder.Services.AddScoped<QuestionRepository>();
-builder.Services.AddScoped<AnswerRepository>();
+builder.Services.AddScoped<Repository>();
 
 var app = builder.Build();
 

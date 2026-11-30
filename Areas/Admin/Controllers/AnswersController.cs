@@ -11,13 +11,11 @@ namespace SoruCevapPortal.Areas.Admin.Controllers;
 [Authorize]
 public class AnswersController : Controller
 {
-    private readonly AnswerRepository _answerRepository;
-    private readonly QuestionRepository _questionRepository;
+    private readonly Repository _repository;
 
-    public AnswersController(AnswerRepository answerRepository, QuestionRepository questionRepository)
+    public AnswersController(Repository repository)
     {
-        _answerRepository = answerRepository;
-        _questionRepository = questionRepository;
+        _repository = repository;
     }
 
     public IActionResult Index(int? questionId)
@@ -29,13 +27,13 @@ public class AnswersController : Controller
     [ValidateAntiForgeryToken]
     public IActionResult Add([Bind(Prefix = nameof(AnswerManagementViewModel.NewAnswer))] AnswerFormViewModel model)
     {
-        if (model.QuestionId > 0 && _questionRepository.GetById(model.QuestionId) == null)
+        if (model.QuestionId > 0 && _repository.GetQuestionById(model.QuestionId) == null)
             ModelState.AddModelError("NewAnswer.QuestionId", "Seçilen soru bulunamadı.");
 
         if (!ModelState.IsValid)
             return View(nameof(Index), BuildManagement(null, model));
 
-        _answerRepository.Add(new Answer
+        _repository.AddAnswer(new Answer
         {
             QuestionId = model.QuestionId,
             Content = model.Content.Trim()
@@ -49,15 +47,15 @@ public class AnswersController : Controller
     [ValidateAntiForgeryToken]
     public IActionResult Delete(int id, int? questionId)
     {
-        _answerRepository.Delete(id);
+        _repository.DeleteAnswer(id);
         TempData["StatusMessage"] = "Cevap silindi.";
         return RedirectToAction(nameof(Index), new { questionId });
     }
 
     private AnswerManagementViewModel BuildManagement(int? questionId, AnswerFormViewModel form)
     {
-        var questions = _questionRepository.GetList();
-        var answers = _answerRepository.GetList(questionId);
+        var questions = _repository.GetQuestions();
+        var answers = _repository.GetAnswers(questionId);
 
         form.Questions = questions
             .OrderBy(q => q.Title)
