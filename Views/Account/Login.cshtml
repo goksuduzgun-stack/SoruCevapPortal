@@ -1,12 +1,16 @@
 @model SoruCevapPortal.ViewModels.AdminLoginViewModel
 @{
-    ViewData["Title"] = "Yönetici Girişi";
+    ViewData["Title"] = "Giriş Yap";
 }
 <div class="text-center">
-    <i class="fas fa-user-shield fa-3x text-primary mb-3"></i>
-    <h1 class="h4 text-gray-900 mb-1">Yönetici Girişi</h1>
-    <p class="text-gray-600 small mb-4">Soru-Cevap Portalı yönetim paneline giriş yapın.</p>
+    <i class="fas fa-sign-in-alt fa-3x text-primary mb-3"></i>
+    <h1 class="h4 text-gray-900 mb-1">Giriş Yap</h1>
+    <p class="text-gray-600 small mb-4">Soru-Cevap Portalı'na giriş yapın.</p>
 </div>
+@if (TempData["SuccessMessage"] is string msg)
+{
+    <div class="alert alert-success small">@msg</div>
+}
 <form asp-action="Login" method="post" class="user">
     @Html.AntiForgeryToken()
     <input asp-for="ReturnUrl" type="hidden" />
@@ -25,6 +29,9 @@
 </form>
 <hr>
 <div class="text-center">
-    <a class="small" asp-controller="Home" asp-action="Index"><i class="fas fa-arrow-left mr-1"></i> Siteye dön</a>
+    <a class="small" asp-action="Register">Hesabınız yok mu? Kayıt Olun!</a>
+</div>
+<div class="text-center mt-2">
+    <a class="small text-muted" asp-controller="Home" asp-action="Index"><i class="fas fa-arrow-left mr-1"></i> Siteye dön</a>
 </div>
 @section Scripts { <partial name="_ValidationScriptsPartial" /> }

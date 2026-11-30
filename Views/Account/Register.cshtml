@@ -1,0 +1,52 @@
+@model SoruCevapPortal.ViewModels.RegisterViewModel
+@{
+    ViewData["Title"] = "Kayıt Ol";
+}
+<div class="text-center">
+    <i class="fas fa-user-plus fa-3x text-primary mb-3"></i>
+    <h1 class="h4 text-gray-900 mb-1">Hesap Oluştur</h1>
+    <p class="text-gray-600 small mb-4">Soru-Cevap Portalı'na üye olun.</p>
+</div>
+<form asp-action="Register" method="post" class="user">
+    @Html.AntiForgeryToken()
+    <div asp-validation-summary="ModelOnly" class="alert alert-danger small"></div>
+    
+    <div class="form-group">
+        <label asp-for="FullName" class="sr-only"></label>
+        <input asp-for="FullName" class="form-control form-control-user" placeholder="Ad Soyad" />
+        <span asp-validation-for="FullName" class="text-danger small"></span>
+    </div>
+
+    <div class="form-group">
+        <label asp-for="Username" class="sr-only"></label>
+        <input asp-for="Username" class="form-control form-control-user" placeholder="Kullanıcı Adı" autocomplete="username" />
+        <span asp-validation-for="Username" class="text-danger small"></span>
+    </div>
+
+    <div class="form-group">
+        <label asp-for="Email" class="sr-only"></label>
+        <input asp-for="Email" class="form-control form-control-user" placeholder="E-Posta Adresi" autocomplete="email" />
+        <span asp-validation-for="Email" class="text-danger small"></span>
+    </div>
+
+    <div class="form-group row">
+        <div class="col-sm-6 mb-3 mb-sm-0">
+            <input asp-for="Password" class="form-control form-control-user" placeholder="Şifre" autocomplete="new-password" />
+            <span asp-validation-for="Password" class="text-danger small"></span>
+        </div>
+        <div class="col-sm-6">
+            <input asp-for="ConfirmPassword" class="form-control form-control-user" placeholder="Şifre Tekrar" autocomplete="new-password" />
+            <span asp-validation-for="ConfirmPassword" class="text-danger small"></span>
+        </div>
+    </div>
+
+    <button type="submit" class="btn btn-primary btn-user btn-block">Kayıt Ol</button>
+</form>
+<hr>
+<div class="text-center">
+    <a class="small" asp-action="Login">Zaten bir hesabınız var mı? Giriş Yapın!</a>
+</div>
+<div class="text-center mt-2">
+    <a class="small text-muted" asp-controller="Home" asp-action="Index"><i class="fas fa-arrow-left mr-1"></i> Siteye dön</a>
+</div>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }
