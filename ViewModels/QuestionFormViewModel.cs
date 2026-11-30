@@ -1,12 +1,7 @@
-using System.ComponentModel.DataAnnotations;
+﻿using System.ComponentModel.DataAnnotations;
 using Microsoft.AspNetCore.Mvc.Rendering;
 
 namespace SoruCevapPortal.ViewModels;
-
-/// <summary>
-/// Soru ekleme ve güncelleme formlarında kullanılan ViewModel.
-/// Veritabanı modeli (Question) doğrudan view'a gönderilmez.
-/// </summary>
 public class QuestionFormViewModel
 {
     public int Id { get; set; }

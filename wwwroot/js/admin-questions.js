@@ -1,6 +1,4 @@
-// Yönetici paneli - Sorular sayfası: AJAX ile canlı arama ve kategori filtresi.
-// Sunucudaki /Admin/Questions/Search adresine istek atar ve tabloyu sayfa yenilenmeden günceller.
-
+﻿
 (() => {
     const filterForm = document.getElementById("questionFilter");
     const searchInput = document.getElementById("questionSearch");

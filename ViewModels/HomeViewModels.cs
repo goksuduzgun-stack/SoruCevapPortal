@@ -1,6 +1,4 @@
-namespace SoruCevapPortal.ViewModels;
-
-/// <summary>Ana sayfadaki soru kartı.</summary>
+﻿namespace SoruCevapPortal.ViewModels;
 public class QuestionSummaryViewModel
 {
     public int Id { get; set; }
@@ -10,16 +8,12 @@ public class QuestionSummaryViewModel
     public int AnswerCount { get; set; }
     public DateTime CreatedAt { get; set; }
 }
-
-/// <summary>Sol menüdeki kategori bağlantısı.</summary>
 public class CategoryLinkViewModel
 {
     public int Id { get; set; }
     public string Name { get; set; } = string.Empty;
     public int QuestionCount { get; set; }
 }
-
-/// <summary>Herkese açık ana sayfa.</summary>
 public class HomeIndexViewModel
 {
     public string? Search { get; set; }
@@ -29,8 +23,6 @@ public class HomeIndexViewModel
     public List<CategoryLinkViewModel> Categories { get; set; } = new();
     public List<QuestionSummaryViewModel> Questions { get; set; } = new();
 }
-
-/// <summary>Herkese açık soru detay sayfası.</summary>
 public class QuestionDetailViewModel
 {
     public int Id { get; set; }

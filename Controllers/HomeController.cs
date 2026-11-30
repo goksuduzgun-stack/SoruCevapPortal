@@ -1,14 +1,10 @@
-using System.Diagnostics;
+﻿using System.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
 using SoruCevapPortal.Models;
 using SoruCevapPortal.Repositories;
 using SoruCevapPortal.ViewModels;
 
 namespace SoruCevapPortal.Controllers;
-
-/// <summary>
-/// Herkese açık (giriş gerektirmeyen) sayfalar. Uygulama ilk açıldığında bu controller çalışır.
-/// </summary>
 public class HomeController : Controller
 {
     private readonly QuestionRepository _questionRepository;

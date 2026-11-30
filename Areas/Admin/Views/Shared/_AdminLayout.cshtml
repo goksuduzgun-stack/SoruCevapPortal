@@ -1,4 +1,4 @@
-@{
+﻿@{
     var controller = ViewContext.RouteData.Values["controller"]?.ToString();
     string Active(string name) => string.Equals(controller, name, StringComparison.OrdinalIgnoreCase) ? "active" : "";
 }
@@ -10,7 +10,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
     <title>@ViewData["Title"] - Soru-Cevap Yönetim Paneli</title>
 
-    <!-- SB Admin 2 (Start Bootstrap) - Bootstrap 4.6 tabanlı yönetici şablonu -->
+    
     <link href="~/sb-admin-2/vendor/fontawesome-free/css/all.min.css" rel="stylesheet" type="text/css">
     <link href="~/sb-admin-2/css/sb-admin-2.min.css" rel="stylesheet">
     <link href="~/css/admin.css" rel="stylesheet" asp-append-version="true">
@@ -18,7 +18,7 @@
 <body id="page-top">
     <div id="wrapper">
 
-        <!-- Sidebar -->
+        
         <ul class="navbar-nav bg-gradient-primary sidebar sidebar-dark accordion" id="accordionSidebar">
             <a class="sidebar-brand d-flex align-items-center justify-content-center" asp-area="Admin" asp-controller="Dashboard" asp-action="Index">
                 <div class="sidebar-brand-icon rotate-n-15">
@@ -74,12 +74,12 @@
                 <button class="rounded-circle border-0" id="sidebarToggle" aria-label="Menüyü daralt"></button>
             </div>
         </ul>
-        <!-- End of Sidebar -->
+        
 
         <div id="content-wrapper" class="d-flex flex-column">
             <div id="content">
 
-                <!-- Topbar -->
+                
                 <nav class="navbar navbar-expand navbar-light bg-white topbar mb-4 static-top shadow">
                     <button id="sidebarToggleTop" class="btn btn-link d-md-none rounded-circle mr-3" aria-label="Menüyü aç">
                         <i class="fa fa-bars"></i>
@@ -105,7 +105,7 @@
                         </li>
                     </ul>
                 </nav>
-                <!-- End of Topbar -->
+                
 
                 <div class="container-fluid">
                     @if (TempData["StatusMessage"] is string status)
@@ -140,7 +140,7 @@
         <i class="fas fa-angle-up"></i>
     </a>
 
-    <!-- Logout Modal -->
+    
     <div class="modal fade" id="logoutModal" tabindex="-1" role="dialog" aria-labelledby="logoutModalLabel" aria-hidden="true">
         <div class="modal-dialog" role="document">
             <div class="modal-content">

@@ -1,11 +1,7 @@
-using System.ComponentModel.DataAnnotations;
+﻿using System.ComponentModel.DataAnnotations;
 using Microsoft.AspNetCore.Mvc.Rendering;
 
 namespace SoruCevapPortal.ViewModels;
-
-/// <summary>
-/// Yönetici panelindeki cevap listesinde her satırı temsil eder.
-/// </summary>
 public class AnswerListItemViewModel
 {
     public int Id { get; set; }
@@ -14,10 +10,6 @@ public class AnswerListItemViewModel
     public string QuestionTitle { get; set; } = string.Empty;
     public DateTime CreatedAt { get; set; }
 }
-
-/// <summary>
-/// Cevap ekleme formunda kullanılan ViewModel.
-/// </summary>
 public class AnswerFormViewModel
 {
     [Range(1, int.MaxValue, ErrorMessage = "Bir soru seçin.")]
@@ -31,10 +23,6 @@ public class AnswerFormViewModel
 
     public IEnumerable<SelectListItem> Questions { get; set; } = Enumerable.Empty<SelectListItem>();
 }
-
-/// <summary>
-/// Cevap yönetimi sayfasının tamamı: soru filtresi, cevap listesi ve cevap ekleme formu.
-/// </summary>
 public class AnswerManagementViewModel
 {
     public int? QuestionId { get; set; }

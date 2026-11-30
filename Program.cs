@@ -1,11 +1,10 @@
-using Microsoft.AspNetCore.Authentication.Cookies;
+﻿using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.EntityFrameworkCore;
 using SoruCevapPortal.Data;
 using SoruCevapPortal.Repositories;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Add services to the container.
 var connectionString = builder.Configuration.GetConnectionString("DefaultConnection") ?? throw new InvalidOperationException("Connection string 'DefaultConnection' not found.");
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
     options.UseSqlServer(connectionString));
@@ -44,8 +43,6 @@ using (var scope = app.Services.CreateScope())
         await context.SaveChangesAsync();
     }
 }
-
-// Örnek sorular ve cevaplar (yalnızca veritabanında hiç soru yoksa eklenir)
 using (var scope = app.Services.CreateScope())
 {
     var context = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
@@ -90,8 +87,6 @@ using (var scope = app.Services.CreateScope())
         await context.SaveChangesAsync();
     }
 }
-
-// Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
 {
     app.UseMigrationsEndPoint();
@@ -99,7 +94,6 @@ if (app.Environment.IsDevelopment())
 else
 {
     app.UseExceptionHandler("/Home/Error");
-    // The default HSTS value is 30 days. You may want to change this for production scenarios, see https://aka.ms/aspnetcore-hsts.
     app.UseHsts();
 }
 
@@ -111,12 +105,10 @@ app.UseRouting();
 app.UseAuthentication();
 app.UseAuthorization();
 
-// Yönetici paneli: /Admin adresinden açılır (Areas/Admin)
 app.MapControllerRoute(
     name: "areas",
     pattern: "{area:exists}/{controller=Dashboard}/{action=Index}/{id?}");
 
-// Herkese açık site: uygulama ilk açıldığında Home/Index (ana sayfa) gelir
 app.MapControllerRoute(
     name: "default",
     pattern: "{controller=Home}/{action=Index}/{id?}");

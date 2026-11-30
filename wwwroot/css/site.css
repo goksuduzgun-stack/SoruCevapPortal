@@ -1,4 +1,4 @@
-html {
+﻿html {
   font-size: 14px;
 }
 
@@ -17,12 +17,10 @@ body {
   box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem #6e8efb66;
 }
 
-/* Ana sayfa üst alanı */
 .hero {
   background: linear-gradient(135deg, #4e73df 0%, #224abe 100%);
 }
 
-/* Soru kartları */
 .question-card {
   border: 0;
   transition: transform .15s ease, box-shadow .15s ease;
