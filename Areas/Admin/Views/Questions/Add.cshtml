@@ -1,4 +1,4 @@
-@model QuestionFormViewModel
+@model Question
 @{
     ViewData["Title"] = "Soru Ekle";
 }
@@ -8,7 +8,7 @@
         <form asp-action="Add" method="post">
             @Html.AntiForgeryToken()
             <partial name="_QuestionForm" model="Model" />
-            <button type="submit" class="btn btn-primary"><i class="fas fa-save mr-1"></i> Ekle</button>
+            <button type="submit" class="btn btn-primary"><i class="fas fa-save mr-1"></i> Kaydet</button>
             <a asp-action="Index" class="btn btn-secondary">Vazgeç</a>
         </form>
     </div>

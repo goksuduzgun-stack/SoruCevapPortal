@@ -8,10 +8,9 @@
         <h5 class="text-danger font-weight-bold">Bu soruyu silmek istiyor musunuz?</h5>
         <p class="font-weight-bold mb-1">@Model.Title</p>
         <p class="text-muted">@Model.Category?.Name · @Model.CreatedAt.ToLocalTime().ToString("dd.MM.yyyy HH:mm")</p>
-        <div class="alert alert-warning"><i class="fas fa-exclamation-triangle mr-1"></i> Bu işlem bu soruya bağlı @Model.Answers.Count cevabı da siler.</div>
-        <form asp-action="DeleteConfirmed" method="post">
+        <form asp-action="Delete" method="post">
             @Html.AntiForgeryToken()
-            <input type="hidden" name="id" value="@Model.Id" />
+            <input type="hidden" asp-for="Id" />
             <button class="btn btn-danger"><i class="fas fa-trash mr-1"></i> Evet, Sil</button>
             <a asp-action="Index" class="btn btn-secondary">Vazgeç</a>
         </form>

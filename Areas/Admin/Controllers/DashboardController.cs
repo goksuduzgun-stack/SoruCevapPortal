@@ -26,24 +26,24 @@ public class DashboardController : Controller
 
     public async Task<IActionResult> Index()
     {
-        var questions = await _questionRepository.GetListAsync();
+        var questions = _questionRepository.GetList();
         var categories = await _categoryRepository.GetAllAsync();
 
         return View(new AdminDashboardViewModel
         {
             QuestionCount = questions.Count,
-            AnswerCount = await _answerRepository.CountAsync(),
+            AnswerCount = _answerRepository.Count(),
             CategoryCount = categories.Count,
-            UnansweredCount = questions.Count(question => question.Answers.Count == 0),
+            UnansweredCount = questions.Count(q => q.Answers.Count == 0),
             RecentQuestions = questions
                 .Take(5)
-                .Select(question => new AdminRecentQuestionViewModel
+                .Select(q => new AdminRecentQuestionViewModel
                 {
-                    Id = question.Id,
-                    Title = question.Title,
-                    CategoryName = question.Category?.Name ?? "—",
-                    AnswerCount = question.Answers.Count,
-                    CreatedAt = question.CreatedAt
+                    Id = q.Id,
+                    Title = q.Title,
+                    CategoryName = q.Category?.Name ?? "—",
+                    AnswerCount = q.Answers.Count,
+                    CreatedAt = q.CreatedAt
                 }).ToList()
         });
     }

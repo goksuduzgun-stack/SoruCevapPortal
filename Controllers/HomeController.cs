@@ -5,6 +5,7 @@ using SoruCevapPortal.Repositories;
 using SoruCevapPortal.ViewModels;
 
 namespace SoruCevapPortal.Controllers;
+
 public class HomeController : Controller
 {
     private readonly QuestionRepository _questionRepository;
@@ -18,39 +19,39 @@ public class HomeController : Controller
 
     public async Task<IActionResult> Index(string? search, int? categoryId)
     {
-        var allQuestions = await _questionRepository.GetListAsync();
-        var filtered = await _questionRepository.SearchAsync(search, categoryId);
+        var allQuestions = _questionRepository.GetList();
+        var filtered = _questionRepository.Search(search, categoryId);
         var categories = await _categoryRepository.GetAllAsync();
 
         return View(new HomeIndexViewModel
         {
             Search = search,
             CategoryId = categoryId,
-            CategoryName = categories.FirstOrDefault(category => category.Id == categoryId)?.Name,
+            CategoryName = categories.FirstOrDefault(c => c.Id == categoryId)?.Name,
             TotalQuestionCount = allQuestions.Count,
             Categories = categories
-                .OrderBy(category => category.Name)
-                .Select(category => new CategoryLinkViewModel
+                .OrderBy(c => c.Name)
+                .Select(c => new CategoryLinkViewModel
                 {
-                    Id = category.Id,
-                    Name = category.Name,
-                    QuestionCount = allQuestions.Count(question => question.CategoryId == category.Id)
+                    Id = c.Id,
+                    Name = c.Name,
+                    QuestionCount = allQuestions.Count(q => q.CategoryId == c.Id)
                 }).ToList(),
-            Questions = filtered.Select(question => new QuestionSummaryViewModel
+            Questions = filtered.Select(q => new QuestionSummaryViewModel
             {
-                Id = question.Id,
-                Title = question.Title,
-                Excerpt = question.Content.Length > 180 ? question.Content[..180] + "…" : question.Content,
-                CategoryName = question.Category?.Name ?? "—",
-                AnswerCount = question.Answers.Count,
-                CreatedAt = question.CreatedAt
+                Id = q.Id,
+                Title = q.Title,
+                Excerpt = q.Content.Length > 180 ? q.Content[..180] + "…" : q.Content,
+                CategoryName = q.Category?.Name ?? "—",
+                AnswerCount = q.Answers.Count,
+                CreatedAt = q.CreatedAt
             }).ToList()
         });
     }
 
-    public async Task<IActionResult> Detail(int id)
+    public IActionResult Detail(int id)
     {
-        var question = await _questionRepository.GetByIdAsync(id);
+        var question = _questionRepository.GetById(id);
         if (question == null)
             return NotFound();
 
@@ -63,8 +64,8 @@ public class HomeController : Controller
             CategoryName = question.Category?.Name ?? "—",
             CreatedAt = question.CreatedAt,
             Answers = question.Answers
-                .OrderBy(answer => answer.CreatedAt)
-                .Select(answer => new AnswerItemViewModel { Content = answer.Content, CreatedAt = answer.CreatedAt })
+                .OrderBy(a => a.CreatedAt)
+                .Select(a => new AnswerItemViewModel { Content = a.Content, CreatedAt = a.CreatedAt })
                 .ToList()
         });
     }

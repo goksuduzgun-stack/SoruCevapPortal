@@ -13,71 +13,72 @@ public class QuestionRepository
         _context = context;
     }
 
-    public Task<List<Question>> GetListAsync() =>
-        _context.Questions
+    public List<Question> GetList()
+    {
+        return _context.Questions
             .AsNoTracking()
-            .Include(question => question.Category)
-            .Include(question => question.Answers)
-            .OrderByDescending(question => question.CreatedAt)
-            .ToListAsync();
-
-    public Task<Question?> GetByIdAsync(int id) =>
-        _context.Questions
-            .Include(question => question.Category)
-            .Include(question => question.Answers)
-            .FirstOrDefaultAsync(question => question.Id == id);
-
-    public async Task AddAsync(Question question)
-    {
-        _context.Questions.Add(question);
-        await _context.SaveChangesAsync();
+            .Include(q => q.Category)
+            .Include(q => q.Answers)
+            .OrderByDescending(q => q.CreatedAt)
+            .ToList();
     }
 
-    public async Task<bool> UpdateAsync(Question model)
+    public Question? GetById(int id)
     {
-        var question = await _context.Questions.FindAsync(model.Id);
-        if (question == null)
-            return false;
-
-        question.Title = model.Title;
-        question.Content = model.Content;
-        question.CategoryId = model.CategoryId;
-        await _context.SaveChangesAsync();
-        return true;
+        return _context.Questions
+            .Include(q => q.Category)
+            .Include(q => q.Answers)
+            .FirstOrDefault(q => q.Id == id);
     }
 
-    public async Task<bool> DeleteAsync(int id)
+    public void Add(Question model)
     {
-        var question = await _context.Questions.FindAsync(id);
-        if (question == null)
-            return false;
-
-        _context.Questions.Remove(question);
-        await _context.SaveChangesAsync();
-        return true;
+        model.CreatedAt = DateTime.UtcNow;
+        _context.Questions.Add(model);
+        _context.SaveChanges();
     }
 
-    public Task<List<Question>> SearchAsync(string? term, int? categoryId)
+    public void Update(Question model)
+    {
+        var question = _context.Questions.Find(model.Id);
+        if (question != null)
+        {
+            question.Title = model.Title;
+            question.Content = model.Content;
+            question.CategoryId = model.CategoryId;
+            _context.SaveChanges();
+        }
+    }
+
+    public void Delete(int id)
+    {
+        var question = _context.Questions.Find(id);
+        if (question != null)
+        {
+            _context.Questions.Remove(question);
+            _context.SaveChanges();
+        }
+    }
+
+    public List<Question> Search(string? term, int? categoryId)
     {
         var query = _context.Questions
             .AsNoTracking()
-            .Include(question => question.Category)
-            .Include(question => question.Answers)
+            .Include(q => q.Category)
+            .Include(q => q.Answers)
             .AsQueryable();
 
         if (!string.IsNullOrWhiteSpace(term))
         {
-            var searchTerm = term.Trim();
-            query = query.Where(question =>
-                question.Title.Contains(searchTerm) ||
-                question.Content.Contains(searchTerm));
+            var s = term.Trim();
+            query = query.Where(q => q.Title.Contains(s) || q.Content.Contains(s));
         }
 
-        if (categoryId.HasValue)
-            query = query.Where(question => question.CategoryId == categoryId.Value);
+        if (categoryId.HasValue && categoryId.Value > 0)
+        {
+            query = query.Where(q => q.CategoryId == categoryId.Value);
+        }
 
-        return query
-            .OrderByDescending(question => question.CreatedAt)
-            .ToListAsync();
+        return query.OrderByDescending(q => q.CreatedAt).ToList();
     }
 }

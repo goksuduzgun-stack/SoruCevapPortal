@@ -55,7 +55,7 @@ public class CategoriesController : Controller
         if (category == null)
             return NotFound();
 
-        var questions = await _questionRepository.GetListAsync();
+        var questions = _questionRepository.GetList();
         if (questions.Any(question => question.CategoryId == id))
         {
             TempData["ErrorMessage"] = "Bu kategoride soru olduğu için kategori silinemedi.";
@@ -71,7 +71,7 @@ public class CategoriesController : Controller
     private async Task<AdminCategoryManagementViewModel> BuildCategoryManagement(string newCategoryName)
     {
         var categories = await _categoryRepository.GetAllAsync();
-        var questions = await _questionRepository.GetListAsync();
+        var questions = _questionRepository.GetList();
         return new AdminCategoryManagementViewModel
         {
             NewCategoryName = newCategoryName,

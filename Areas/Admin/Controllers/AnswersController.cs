@@ -20,26 +20,25 @@ public class AnswersController : Controller
         _questionRepository = questionRepository;
     }
 
-    public async Task<IActionResult> Index(int? questionId)
+    public IActionResult Index(int? questionId)
     {
-        return View(await BuildManagementAsync(questionId, new AnswerFormViewModel { QuestionId = questionId ?? 0 }));
+        return View(BuildManagement(questionId, new AnswerFormViewModel { QuestionId = questionId ?? 0 }));
     }
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Add([Bind(Prefix = nameof(AnswerManagementViewModel.NewAnswer))] AnswerFormViewModel model)
+    public IActionResult Add([Bind(Prefix = nameof(AnswerManagementViewModel.NewAnswer))] AnswerFormViewModel model)
     {
-        if (model.QuestionId > 0 && await _questionRepository.GetByIdAsync(model.QuestionId) == null)
+        if (model.QuestionId > 0 && _questionRepository.GetById(model.QuestionId) == null)
             ModelState.AddModelError("NewAnswer.QuestionId", "Seçilen soru bulunamadı.");
 
         if (!ModelState.IsValid)
-            return View(nameof(Index), await BuildManagementAsync(null, model));
+            return View(nameof(Index), BuildManagement(null, model));
 
-        await _answerRepository.AddAsync(new Answer
+        _answerRepository.Add(new Answer
         {
             QuestionId = model.QuestionId,
-            Content = model.Content.Trim(),
-            CreatedAt = DateTime.UtcNow
+            Content = model.Content.Trim()
         });
 
         TempData["StatusMessage"] = "Cevap eklendi.";
@@ -48,36 +47,34 @@ public class AnswersController : Controller
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Delete(int id, int? questionId)
+    public IActionResult Delete(int id, int? questionId)
     {
-        if (!await _answerRepository.DeleteAsync(id))
-            return NotFound();
-
+        _answerRepository.Delete(id);
         TempData["StatusMessage"] = "Cevap silindi.";
         return RedirectToAction(nameof(Index), new { questionId });
     }
 
-    private async Task<AnswerManagementViewModel> BuildManagementAsync(int? questionId, AnswerFormViewModel form)
+    private AnswerManagementViewModel BuildManagement(int? questionId, AnswerFormViewModel form)
     {
-        var questions = await _questionRepository.GetListAsync();
-        var answers = await _answerRepository.GetListAsync(questionId);
+        var questions = _questionRepository.GetList();
+        var answers = _answerRepository.GetList(questionId);
 
         form.Questions = questions
-            .OrderBy(question => question.Title)
-            .Select(question => new SelectListItem(question.Title, question.Id.ToString()))
+            .OrderBy(q => q.Title)
+            .Select(q => new SelectListItem(q.Title, q.Id.ToString()))
             .ToList();
 
         return new AnswerManagementViewModel
         {
             QuestionId = questionId,
             NewAnswer = form,
-            Answers = answers.Select(answer => new AnswerListItemViewModel
+            Answers = answers.Select(a => new AnswerListItemViewModel
             {
-                Id = answer.Id,
-                Content = answer.Content,
-                QuestionId = answer.QuestionId,
-                QuestionTitle = answer.Question?.Title ?? "—",
-                CreatedAt = answer.CreatedAt
+                Id = a.Id,
+                Content = a.Content,
+                QuestionId = a.QuestionId,
+                QuestionTitle = a.Question?.Title ?? "—",
+                CreatedAt = a.CreatedAt
             }).ToList()
         };
     }

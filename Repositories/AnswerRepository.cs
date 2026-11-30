@@ -13,37 +13,40 @@ public class AnswerRepository
         _context = context;
     }
 
-    public Task<List<Answer>> GetListAsync(int? questionId = null)
+    public List<Answer> GetList(int? questionId = null)
     {
         var query = _context.Answers
             .AsNoTracking()
-            .Include(answer => answer.Question)
+            .Include(a => a.Question)
             .AsQueryable();
 
-        if (questionId.HasValue)
-            query = query.Where(answer => answer.QuestionId == questionId.Value);
+        if (questionId.HasValue && questionId.Value > 0)
+        {
+            query = query.Where(a => a.QuestionId == questionId.Value);
+        }
 
-        return query
-            .OrderByDescending(answer => answer.CreatedAt)
-            .ToListAsync();
+        return query.OrderByDescending(a => a.CreatedAt).ToList();
     }
 
-    public Task<int> CountAsync() => _context.Answers.CountAsync();
-
-    public async Task AddAsync(Answer answer)
+    public int Count()
     {
-        _context.Answers.Add(answer);
-        await _context.SaveChangesAsync();
+        return _context.Answers.Count();
     }
 
-    public async Task<bool> DeleteAsync(int id)
+    public void Add(Answer model)
     {
-        var answer = await _context.Answers.FindAsync(id);
-        if (answer == null)
-            return false;
+        model.CreatedAt = DateTime.UtcNow;
+        _context.Answers.Add(model);
+        _context.SaveChanges();
+    }
 
-        _context.Answers.Remove(answer);
-        await _context.SaveChangesAsync();
-        return true;
+    public void Delete(int id)
+    {
+        var answer = _context.Answers.Find(id);
+        if (answer != null)
+        {
+            _context.Answers.Remove(answer);
+            _context.SaveChanges();
+        }
     }
 }
