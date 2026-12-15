@@ -10,7 +10,6 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
     <title>@ViewData["Title"] - Soru-Cevap Yönetim Paneli</title>
 
-    
     <link href="~/sb-admin-2/vendor/fontawesome-free/css/all.min.css" rel="stylesheet" type="text/css">
     <link href="~/sb-admin-2/css/sb-admin-2.min.css" rel="stylesheet">
     <link href="~/css/admin.css" rel="stylesheet" asp-append-version="true">
@@ -18,7 +17,6 @@
 <body id="page-top">
     <div id="wrapper">
 
-        
         <ul class="navbar-nav bg-gradient-primary sidebar sidebar-dark accordion" id="accordionSidebar">
             <a class="sidebar-brand d-flex align-items-center justify-content-center" asp-area="Admin" asp-controller="Dashboard" asp-action="Index">
                 <div class="sidebar-brand-icon rotate-n-15">
@@ -59,6 +57,22 @@
             </li>
 
             <hr class="sidebar-divider">
+            <div class="sidebar-heading">Üyelik &amp; Yetki</div>
+
+            <li class="nav-item @Active("Users")">
+                <a class="nav-link" asp-area="Admin" asp-controller="Users" asp-action="Index">
+                    <i class="fas fa-fw fa-users"></i>
+                    <span>Kullanıcılar</span>
+                </a>
+            </li>
+            <li class="nav-item @Active("Roles")">
+                <a class="nav-link" asp-area="Admin" asp-controller="Roles" asp-action="Index">
+                    <i class="fas fa-fw fa-user-shield"></i>
+                    <span>Rol Yönetimi</span>
+                </a>
+            </li>
+
+            <hr class="sidebar-divider">
             <div class="sidebar-heading">Site</div>
 
             <li class="nav-item">
@@ -74,18 +88,39 @@
                 <button class="rounded-circle border-0" id="sidebarToggle" aria-label="Menüyü daralt"></button>
             </div>
         </ul>
-        
 
         <div id="content-wrapper" class="d-flex flex-column">
             <div id="content">
 
-                
                 <nav class="navbar navbar-expand navbar-light bg-white topbar mb-4 static-top shadow">
                     <button id="sidebarToggleTop" class="btn btn-link d-md-none rounded-circle mr-3" aria-label="Menüyü aç">
                         <i class="fa fa-bars"></i>
                     </button>
 
-                    <ul class="navbar-nav ml-auto">
+                    <ul class="navbar-nav ml-auto align-items-center">
+                        <li class="nav-item">
+                            <span id="signalrStatus" class="badge badge-secondary mr-3 d-none d-sm-inline-block">
+                                <i class="fas fa-circle fa-xs mr-1"></i> Bağlanıyor...
+                            </span>
+                        </li>
+
+                        <li class="nav-item dropdown no-arrow mx-1">
+                            <a class="nav-link dropdown-toggle" href="#" id="alertsDropdown" role="button"
+                               data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                <i class="fas fa-bell fa-fw"></i>
+                                <span id="signalrAlertCount" class="badge badge-danger badge-counter d-none">0</span>
+                            </a>
+                            <div class="dropdown-list dropdown-menu dropdown-menu-right shadow animated--grow-in"
+                                 aria-labelledby="alertsDropdown">
+                                <h6 class="dropdown-header">Canlı Bildirimler (SignalR)</h6>
+                                <div id="signalrAlertList">
+                                    <div id="signalrEmptyAlert" class="dropdown-item text-center small text-gray-500 py-3">
+                                        Henüz yeni canlı bildirim yok.
+                                    </div>
+                                </div>
+                            </div>
+                        </li>
+
                         <div class="topbar-divider d-none d-sm-block"></div>
                         <li class="nav-item dropdown no-arrow">
                             <a class="nav-link dropdown-toggle" href="#" id="userDropdown" role="button"
@@ -94,6 +129,9 @@
                                 <img class="img-profile rounded-circle" src="~/sb-admin-2/img/undraw_profile.svg" alt="Profil">
                             </a>
                             <div class="dropdown-menu dropdown-menu-right shadow animated--grow-in" aria-labelledby="userDropdown">
+                                <a class="dropdown-item" asp-area="" asp-controller="Account" asp-action="Profile">
+                                    <i class="fas fa-user fa-sm fa-fw mr-2 text-gray-400"></i> Profilim
+                                </a>
                                 <a class="dropdown-item" asp-area="" asp-controller="Home" asp-action="Index" target="_blank">
                                     <i class="fas fa-globe fa-sm fa-fw mr-2 text-gray-400"></i> Siteyi Görüntüle
                                 </a>
@@ -105,9 +143,10 @@
                         </li>
                     </ul>
                 </nav>
-                
 
                 <div class="container-fluid">
+                    <div id="signalrToastContainer"></div>
+
                     @if (TempData["StatusMessage"] is string status)
                     {
                         <div class="alert alert-success alert-dismissible fade show" role="alert">
@@ -140,7 +179,6 @@
         <i class="fas fa-angle-up"></i>
     </a>
 
-    
     <div class="modal fade" id="logoutModal" tabindex="-1" role="dialog" aria-labelledby="logoutModalLabel" aria-hidden="true">
         <div class="modal-dialog" role="document">
             <div class="modal-content">
@@ -166,6 +204,8 @@
     <script src="~/sb-admin-2/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
     <script src="~/sb-admin-2/vendor/jquery-easing/jquery.easing.min.js"></script>
     <script src="~/sb-admin-2/js/sb-admin-2.min.js"></script>
+    <script src="~/lib/signalr/signalr.min.js"></script>
+    <script src="~/js/admin-signalr.js" asp-append-version="true"></script>
     @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>

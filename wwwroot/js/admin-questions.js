@@ -34,6 +34,7 @@
         if (categoryInput.value) query.set("categoryId", categoryInput.value);
 
         try {
+            // AJAX
             const response = await fetch(`/Admin/Questions/Search?${query.toString()}`, {
                 headers: { "X-Requested-With": "XMLHttpRequest" }
             });

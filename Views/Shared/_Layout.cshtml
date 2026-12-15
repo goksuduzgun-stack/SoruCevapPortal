@@ -10,65 +10,112 @@
 </head>
 <body class="d-flex flex-column min-vh-100">
     <header>
-        <nav class="navbar navbar-expand-md navbar-dark bg-primary shadow-sm mb-4">
+        <nav class="navbar navbar-expand-lg navbar-dark bg-portal-nav shadow-sm sticky-top">
             <div class="container">
-                <a class="navbar-brand fw-bold" asp-area="" asp-controller="Home" asp-action="Index">
-                    <i class="fas fa-question-circle me-1"></i> Soru-Cevap Portalı
+                <a class="navbar-brand fw-bold d-flex align-items-center gap-2" asp-area="" asp-controller="Home" asp-action="Index">
+                    <span class="brand-icon"><i class="fas fa-comments"></i></span>
+                    <span>Soru-Cevap Portalı</span>
                 </a>
                 <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav"
                         aria-controls="mainNav" aria-expanded="false" aria-label="Menüyü aç">
                     <span class="navbar-toggler-icon"></span>
                 </button>
                 <div class="collapse navbar-collapse" id="mainNav">
-                    <ul class="navbar-nav me-auto">
-                        <li class="nav-item"><a class="nav-link" asp-area="" asp-controller="Home" asp-action="Index">Ana Sayfa</a></li>
-                    </ul>
-                    <ul class="navbar-nav ms-auto align-items-center gap-2">
+                    <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+                        <li class="nav-item">
+                            <a class="nav-link" asp-area="" asp-controller="Home" asp-action="Index">
+                                <i class="fas fa-home me-1"></i> Ana Sayfa
+                            </a>
+                        </li>
                         @if (User.Identity?.IsAuthenticated == true)
                         {
-                            <li class="nav-item text-white small me-2">
-                                <i class="fas fa-user-circle me-1"></i> Merhaba, <strong>@User.Identity.Name</strong>
+                            <li class="nav-item">
+                                <a class="nav-link" asp-area="" asp-controller="Questions" asp-action="MyQuestions">
+                                    <i class="fas fa-list-alt me-1"></i> Sorularım
+                                </a>
                             </li>
+                        }
+                    </ul>
+
+                    <div class="d-flex align-items-center gap-2 flex-wrap">
+                        <a class="btn btn-warning btn-sm fw-semibold text-dark px-3" asp-area="" asp-controller="Questions" asp-action="Ask">
+                            <i class="fas fa-plus-circle me-1"></i> Soru Sor
+                        </a>
+
+                        @if (User.Identity?.IsAuthenticated == true)
+                        {
                             @if (User.IsInRole("Admin"))
                             {
-                                <li class="nav-item">
-                                    <a class="btn btn-sm btn-light" asp-area="Admin" asp-controller="Dashboard" asp-action="Index">
-                                        <i class="fas fa-tachometer-alt me-1"></i> Yönetim Paneli
-                                    </a>
-                                </li>
+                                <a class="btn btn-sm btn-light fw-semibold text-primary" asp-area="Admin" asp-controller="Dashboard" asp-action="Index">
+                                    <i class="fas fa-shield-alt me-1"></i> Yönetim Paneli
+                                </a>
                             }
-                            <li class="nav-item">
-                                <form asp-area="" asp-controller="Account" asp-action="Logout" method="post" class="d-inline">
-                                    @Html.AntiForgeryToken()
-                                    <button type="submit" class="btn btn-sm btn-outline-light">Çıkış</button>
-                                </form>
-                            </li>
+                            <div class="dropdown">
+                                <button class="btn btn-sm btn-outline-light dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                    <i class="fas fa-user-circle me-1"></i> @User.Identity.Name
+                                </button>
+                                <ul class="dropdown-menu dropdown-menu-end shadow">
+                                    <li>
+                                        <a class="dropdown-item" asp-area="" asp-controller="Account" asp-action="Profile">
+                                            <i class="fas fa-user-edit me-2 text-muted"></i> Profilim
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a class="dropdown-item" asp-area="" asp-controller="Questions" asp-action="MyQuestions">
+                                            <i class="fas fa-question-circle me-2 text-muted"></i> Sorularım
+                                        </a>
+                                    </li>
+                                    <li><hr class="dropdown-divider" /></li>
+                                    <li>
+                                        <form asp-area="" asp-controller="Account" asp-action="Logout" method="post">
+                                            @Html.AntiForgeryToken()
+                                            <button type="submit" class="dropdown-item text-danger">
+                                                <i class="fas fa-sign-out-alt me-2"></i> Çıkış Yap
+                                            </button>
+                                        </form>
+                                    </li>
+                                </ul>
+                            </div>
                         }
                         else
                         {
-                            <li class="nav-item">
-                                <a class="nav-link" asp-area="" asp-controller="Account" asp-action="Login">Giriş Yap</a>
-                            </li>
-                            <li class="nav-item">
-                                <a class="btn btn-sm btn-light text-primary fw-semibold" asp-area="" asp-controller="Account" asp-action="Register">Kayıt Ol</a>
-                            </li>
+                            <a class="btn btn-sm btn-outline-light" asp-area="" asp-controller="Account" asp-action="Login">Giriş Yap</a>
+                            <a class="btn btn-sm btn-light text-primary fw-semibold" asp-area="" asp-controller="Account" asp-action="Register">Kayıt Ol</a>
                         }
-                    </ul>
+                    </div>
                 </div>
             </div>
         </nav>
     </header>
 
-    <main role="main" class="container pb-4 flex-grow-1">
+    <main role="main" class="container py-4 flex-grow-1">
+        @if (TempData["StatusMessage"] is string statusMsg)
+        {
+            <div class="alert alert-success alert-dismissible fade show shadow-sm" role="alert">
+                <i class="fas fa-check-circle me-2"></i> @statusMsg
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Kapat"></button>
+            </div>
+        }
+        @if (TempData["ErrorMessage"] is string errMsg)
+        {
+            <div class="alert alert-danger alert-dismissible fade show shadow-sm" role="alert">
+                <i class="fas fa-exclamation-circle me-2"></i> @errMsg
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Kapat"></button>
+            </div>
+        }
         @RenderBody()
     </main>
 
     <footer class="border-top bg-white text-muted py-3 mt-auto">
-        <div class="container d-flex flex-column flex-sm-row justify-content-between align-items-center gap-2">
-            <span>&copy; @DateTime.Now.Year Soru-Cevap Portalı</span>
-            <a class="text-muted small text-decoration-none" asp-area="Admin" asp-controller="Dashboard" asp-action="Index">
-                <i class="fas fa-lock me-1"></i> Yönetici Paneli
-            </a>
+        <div class="container d-flex flex-column flex-sm-row justify-content-between align-items-center gap-2 small">
+            <span>&copy; @DateTime.Now.Year <strong>Soru-Cevap Portalı</strong> · Bilgi Paylaşım Platformu</span>
+            <div class="d-flex gap-3">
+                <a class="text-muted text-decoration-none" asp-area="" asp-controller="Home" asp-action="Index">Ana Sayfa</a>
+                <a class="text-muted text-decoration-none" asp-area="" asp-controller="Questions" asp-action="Ask">Soru Sor</a>
+                <a class="text-muted text-decoration-none" asp-area="Admin" asp-controller="Dashboard" asp-action="Index">
+                    <i class="fas fa-lock me-1"></i> Yönetim Paneli
+                </a>
+            </div>
         </div>
     </footer>
 

@@ -1,12 +1,6 @@
-using System.Security.Claims;
-using System.Security.Cryptography;
-using System.Text;
-using Microsoft.AspNetCore.Authentication;
-using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
-using SoruCevapPortal.Data;
 using SoruCevapPortal.Models;
 using SoruCevapPortal.ViewModels;
 
@@ -14,13 +8,13 @@ namespace SoruCevapPortal.Controllers;
 
 public class AccountController : Controller
 {
-    private readonly IConfiguration _configuration;
-    private readonly ApplicationDbContext _context;
+    private readonly UserManager<AppUser> _userManager;
+    private readonly SignInManager<AppUser> _signInManager;
 
-    public AccountController(IConfiguration configuration, ApplicationDbContext context)
+    public AccountController(UserManager<AppUser> userManager, SignInManager<AppUser> signInManager)
     {
-        _configuration = configuration;
-        _context = context;
+        _userManager = userManager;
+        _signInManager = signInManager;
     }
 
     [AllowAnonymous]
@@ -44,58 +38,24 @@ public class AccountController : Controller
         if (!ModelState.IsValid)
             return View(model);
 
-        var configuredUsername = _configuration["Admin:Username"];
-        var configuredPassword = _configuration["Admin:Password"];
-
-        bool isAdmin = false;
-        string displayName = model.Username;
-        string role = "User";
-
-        if (!string.IsNullOrWhiteSpace(configuredUsername) && !string.IsNullOrEmpty(configuredPassword))
+        var user = await _userManager.FindByNameAsync(model.Username);
+        if (user == null)
         {
-            var providedPassword = Encoding.UTF8.GetBytes(model.Password);
-            var expectedPassword = Encoding.UTF8.GetBytes(configuredPassword);
-            var validAdminPassword = providedPassword.Length == expectedPassword.Length &&
-                CryptographicOperations.FixedTimeEquals(providedPassword, expectedPassword);
-
-            if (string.Equals(model.Username, configuredUsername, StringComparison.Ordinal) && validAdminPassword)
-            {
-                isAdmin = true;
-                role = "Admin";
-            }
+            ModelState.AddModelError(string.Empty, "Kullanıcı adı veya şifre hatalı.");
+            return View(model);
         }
 
-        if (!isAdmin)
+        var result = await _signInManager.PasswordSignInAsync(user, model.Password, isPersistent: false, lockoutOnFailure: false);
+        if (!result.Succeeded)
         {
-            var user = await _context.Users.FirstOrDefaultAsync(u => u.Username == model.Username);
-            if (user != null && HashPassword(model.Password) == user.PasswordHash)
-            {
-                displayName = user.FullName;
-                role = user.Role;
-            }
-            else
-            {
-                ModelState.AddModelError(string.Empty, "Kullanıcı adı veya şifre hatalı.");
-                return View(model);
-            }
+            ModelState.AddModelError(string.Empty, "Kullanıcı adı veya şifre hatalı.");
+            return View(model);
         }
-
-        var claims = new List<Claim>
-        {
-            new Claim(ClaimTypes.NameIdentifier, model.Username),
-            new Claim(ClaimTypes.Name, displayName),
-            new Claim(ClaimTypes.Role, role)
-        };
-
-        var identity = new ClaimsIdentity(claims, CookieAuthenticationDefaults.AuthenticationScheme);
-        await HttpContext.SignInAsync(
-            CookieAuthenticationDefaults.AuthenticationScheme,
-            new ClaimsPrincipal(identity));
 
         if (!string.IsNullOrWhiteSpace(model.ReturnUrl) && Url.IsLocalUrl(model.ReturnUrl))
             return LocalRedirect(model.ReturnUrl);
 
-        if (role == "Admin")
+        if (await _userManager.IsInRoleAsync(user, "Admin"))
             return RedirectToAction("Index", "Dashboard", new { area = "Admin" });
 
         return RedirectToAction("Index", "Home");
@@ -118,33 +78,64 @@ public class AccountController : Controller
         if (!ModelState.IsValid)
             return View(model);
 
-        if (await _context.Users.AnyAsync(u => u.Username == model.Username))
-        {
-            ModelState.AddModelError("Username", "Bu kullanıcı adı zaten kullanılıyor.");
-            return View(model);
-        }
-
-        if (await _context.Users.AnyAsync(u => u.Email == model.Email))
-        {
-            ModelState.AddModelError("Email", "Bu e-posta adresi zaten kayıtlı.");
-            return View(model);
-        }
-
         var user = new AppUser
         {
             FullName = model.FullName.Trim(),
-            Username = model.Username.Trim(),
+            UserName = model.Username.Trim(),
             Email = model.Email.Trim().ToLowerInvariant(),
-            PasswordHash = HashPassword(model.Password),
-            Role = "User",
             CreatedAt = DateTime.UtcNow
         };
 
-        _context.Users.Add(user);
-        await _context.SaveChangesAsync();
+        var result = await _userManager.CreateAsync(user, model.Password);
+        if (!result.Succeeded)
+        {
+            foreach (var error in result.Errors)
+            {
+                ModelState.AddModelError(string.Empty, error.Description);
+            }
+            return View(model);
+        }
 
+        await _userManager.AddToRoleAsync(user, "User");
         TempData["SuccessMessage"] = "Kayıt başarılı! Şimdi giriş yapabilirsiniz.";
         return RedirectToAction(nameof(Login));
+    }
+
+    [Authorize]
+    public async Task<IActionResult> Profile()
+    {
+        var user = await _userManager.GetUserAsync(User);
+        if (user == null) return NotFound();
+
+        return View(new ProfileViewModel
+        {
+            FullName = user.FullName,
+            Username = user.UserName ?? string.Empty,
+            Email = user.Email ?? string.Empty,
+            Bio = user.Bio
+        });
+    }
+
+    [Authorize]
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Profile(ProfileViewModel model)
+    {
+        var user = await _userManager.GetUserAsync(User);
+        if (user == null) return NotFound();
+
+        model.Username = user.UserName ?? string.Empty;
+        model.Email = user.Email ?? string.Empty;
+
+        if (!ModelState.IsValid)
+            return View(model);
+
+        user.FullName = model.FullName.Trim();
+        user.Bio = string.IsNullOrWhiteSpace(model.Bio) ? null : model.Bio.Trim();
+        await _userManager.UpdateAsync(user);
+
+        TempData["StatusMessage"] = "Profil bilgileriniz güncellendi.";
+        return RedirectToAction(nameof(Profile));
     }
 
     [Authorize]
@@ -152,18 +143,10 @@ public class AccountController : Controller
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Logout()
     {
-        await HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
+        await _signInManager.SignOutAsync();
         return RedirectToAction("Index", "Home");
     }
 
     [AllowAnonymous]
     public IActionResult AccessDenied() => View();
-
-    private static string HashPassword(string password)
-    {
-        using var sha = SHA256.Create();
-        var bytes = Encoding.UTF8.GetBytes(password);
-        var hash = sha.ComputeHash(bytes);
-        return Convert.ToBase64String(hash);
-    }
 }

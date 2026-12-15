@@ -1,24 +1,18 @@
 using System.ComponentModel.DataAnnotations;
+using Microsoft.AspNetCore.Identity;
 
 namespace SoruCevapPortal.Models;
 
-public class AppUser
+public class AppUser : IdentityUser
 {
-    public int Id { get; set; }
-
-    [Required, StringLength(50)]
+    [Required, StringLength(60)]
     public string FullName { get; set; } = string.Empty;
 
-    [Required, StringLength(50)]
-    public string Username { get; set; } = string.Empty;
-
-    [Required, StringLength(100), EmailAddress]
-    public string Email { get; set; } = string.Empty;
-
-    [Required]
-    public string PasswordHash { get; set; } = string.Empty;
-
-    public string Role { get; set; } = "User";
+    [StringLength(300)]
+    public string? Bio { get; set; }
 
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
+
+    public ICollection<Question> Questions { get; set; } = new List<Question>();
+    public ICollection<Answer> Answers { get; set; } = new List<Answer>();
 }

@@ -9,51 +9,104 @@
 }
 
 body {
-  background: #f5f7fb;
-  color: #1f2937;
+  background: #f4f6fb;
+  color: #1e293b;
+}
+
+.bg-portal-nav {
+  background: linear-gradient(90deg, #1e3a8a 0%, #2563eb 100%);
+}
+
+.brand-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: .5rem;
+  background: rgba(255, 255, 255, .18);
 }
 
 .btn:focus, .btn:active:focus, .form-control:focus, .form-select:focus {
-  box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem #6e8efb66;
+  box-shadow: 0 0 0 0.15rem rgba(37, 99, 235, .25);
 }
 
 .hero {
-  background: linear-gradient(135deg, #4e73df 0%, #224abe 100%);
+  background: linear-gradient(135deg, #1e40af 0%, #3b82f6 100%);
+  position: relative;
+  overflow: hidden;
+}
+
+.hero-stat {
+  background: rgba(255, 255, 255, .14);
+  backdrop-filter: blur(4px);
+  border-radius: .75rem;
+  padding: .65rem 1rem;
 }
 
 .question-card {
-  border: 0;
-  transition: transform .15s ease, box-shadow .15s ease;
+  border: 1px solid #e2e8f0;
+  border-radius: .75rem;
+  transition: transform .15s ease, box-shadow .15s ease, border-color .15s ease;
 }
 
 .question-card:hover {
   transform: translateY(-2px);
-  box-shadow: 0 .5rem 1rem rgba(0, 0, 0, .08) !important;
+  border-color: #93c5fd;
+  box-shadow: 0 .65rem 1.25rem rgba(30, 58, 138, .08) !important;
 }
 
 .answer-count {
-  min-width: 4.5rem;
-  padding: .5rem;
-  border-radius: .5rem;
-  background: #f1f3f8;
-  color: #6b7280;
+  min-width: 4.75rem;
+  padding: .55rem .5rem;
+  border-radius: .65rem;
+  background: #f1f5f9;
+  color: #64748b;
 }
 
 .answer-count.has-answers {
-  background: #e7f6ee;
-  color: #1c7c4a;
+  background: #eff6ff;
+  color: #1d4ed8;
+}
+
+.answer-count.has-accepted {
+  background: #dcfce7;
+  color: #15803d;
+  border: 1px solid #86efac;
 }
 
 .category-badge {
-  background: #e8eefc;
-  color: #224abe;
+  background: #e0e7ff;
+  color: #3730a3;
+  font-weight: 600;
+}
+
+.avatar-circle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 50%;
+  background: #2563eb;
+  color: #fff;
+  font-size: .7rem;
+  font-weight: 700;
 }
 
 .question-body {
   white-space: pre-line;
+  line-height: 1.65;
 }
 
 .answer-card {
-  border: 0;
-  border-left: 4px solid #1cc88a;
+  border: 1px solid #e2e8f0;
+  border-left: 4px solid #3b82f6;
+  border-radius: .65rem;
+}
+
+.answer-card.accepted-answer {
+  border-color: #86efac;
+  border-left: 5px solid #16a34a;
+  background: #f0fdf4;
 }

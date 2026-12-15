@@ -1,31 +1,45 @@
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using SoruCevapPortal.Models;
 using SoruCevapPortal.Repositories;
 using SoruCevapPortal.ViewModels;
 
 namespace SoruCevapPortal.Areas.Admin.Controllers;
 
 [Area("Admin")]
-[Authorize]
+[Authorize(Roles = "Admin")]
 public class DashboardController : Controller
 {
-    private readonly Repository _repository;
+    private readonly IQuestionRepository _questionRepository;
+    private readonly IAnswerRepository _answerRepository;
+    private readonly ICategoryRepository _categoryRepository;
+    private readonly UserManager<AppUser> _userManager;
 
-    public DashboardController(Repository repository)
+    public DashboardController(
+        IQuestionRepository questionRepository,
+        IAnswerRepository answerRepository,
+        ICategoryRepository categoryRepository,
+        UserManager<AppUser> userManager)
     {
-        _repository = repository;
+        _questionRepository = questionRepository;
+        _answerRepository = answerRepository;
+        _categoryRepository = categoryRepository;
+        _userManager = userManager;
     }
 
-    public IActionResult Index()
+    public async Task<IActionResult> Index()
     {
-        var questions = _repository.GetQuestions();
-        var categories = _repository.GetCategories();
+        var questions = await _questionRepository.GetListAsync();
+        var categories = await _categoryRepository.GetAllAsync();
 
         return View(new AdminDashboardViewModel
         {
             QuestionCount = questions.Count,
-            AnswerCount = _repository.GetAnswerCount(),
+            AnswerCount = await _answerRepository.CountAsync(),
             CategoryCount = categories.Count,
+            UserCount = await _userManager.Users.CountAsync(),
             UnansweredCount = questions.Count(q => q.Answers.Count == 0),
             RecentQuestions = questions
                 .Take(5)
@@ -34,6 +48,7 @@ public class DashboardController : Controller
                     Id = q.Id,
                     Title = q.Title,
                     CategoryName = q.Category?.Name ?? "—",
+                    AuthorName = q.User?.FullName ?? q.User?.UserName ?? "Anonim",
                     AnswerCount = q.Answers.Count,
                     CreatedAt = q.CreatedAt
                 }).ToList()

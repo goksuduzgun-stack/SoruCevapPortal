@@ -1,35 +1,34 @@
 # Soru - Cevap Portalı
 
-İnternet Programcılığı I Dersi Vize Projesi
+İnternet Programcılığı I Dersi Final Projesi
 
-Bu proje, ASP.NET Core MVC ve Entity Framework Core kullanılarak hazırlanmış bir Soru-Cevap Portalı uygulamasıdır.
+Bu proje, ASP.NET Core 8 MVC, Entity Framework Core, ASP.NET Core Identity ve SignalR kullanılarak geliştirilmiş profesyonel bir Soru-Cevap Portalı uygulamasıdır.
 
 ## Özellikler
 
-- **Veritabanı:** SQL Server LocalDB, Code-First yaklaşımı ve Migration
-- **Mimari:** Repository Deseni (Generic Repository ve amaca özel Repository sınıfları)
-- **Arayüz:** 
-  - Genel kullanıcılar için ana sayfa, kategori bazlı filtreleme ve soru detay ekranları
-  - Yönetici paneli için Bootstrap tabanlı SB Admin 2 şablonu (`Areas/Admin`)
-- **Oturum ve Yetkilendirme:** Cookie bazlı kimlik doğrulama
-- **AJAX:** Yönetici panelinde sorular için sayfa yenilenmeden dinamik arama ve kategori filtreleme
-- **Validasyon:** ViewModel yapıları ve form doğrulama kontrolleri
-
-## Sayfalar
-
-- `/` : Ana sayfa ve soru listesi
-- `/Home/Detail/{id}` : Soru detay sayfası ve cevaplar
-- `/Admin` : Yönetim paneli (Giriş yapılmamışsa `/Account/Login` sayfasına yönlendirir)
-- `/Admin/Questions` : Soru yönetimi (Ekleme, Düzenleme, Silme, AJAX ile Arama)
-- `/Admin/Answers` : Cevap yönetimi (Ekleme, Silme, Soruya göre filtreleme)
-- `/Admin/Categories` : Kategori yönetimi (Ekleme, Silme)
+- **Veritabanı & Mimari:** SQL Server LocalDB, Code-First yaklaşımı, EF Core Migration
+- **Ayrıştırılmış Repository Katmanı (`Repositories/`):**
+  - `IRepository<T>` / `Repository<T>` (Generic Repository)
+  - `IQuestionRepository` / `QuestionRepository`
+  - `IAnswerRepository` / `AnswerRepository`
+  - `ICategoryRepository` / `CategoryRepository`
+- **ASP.NET Core Identity & Rol Yönetimi:**
+  - `AppUser` (`IdentityUser`) tabanlı üyelik sistemi, kayıt, giriş ve profil yönetimi
+  - Cookie tabanlı oturum ve `[Authorize(Roles = "Admin")]` ile rol bazlı yetkilendirme
+  - Yönetici panelinden **Rol Yönetimi** (`/Admin/Roles`) ve **Kullanıcı Rol Atama** (`/Admin/Users`)
+- **Kullanıcı Arayüzü ve Kullanıcı Sayfaları:**
+  - Modern Bootstrap 5 arayüzü, kategori filtreleme, sıralama (En Yeni / Popüler / Cevapsızlar) ve arama
+  - Giriş yapan üyeler için **Soru Sor** (`/Questions/Ask`), **Sorularım** (`/Questions/MyQuestions`), soru düzenleme/silme, cevap yazma ve **En İyi Cevap** seçme
+- **Yönetici Paneli & SignalR (`Areas/Admin`):**
+  - Start Bootstrap **SB Admin 2** şablonu
+  - Soru, Cevap, Kategori, Kullanıcı ve Rol yönetim sayfaları
+  - Sorular sayfasında **AJAX (Fetch API)** ile sayfa yenilenmeden canlı arama ve filtreleme
+  - **SignalR (`/hubs/admin`)** ile yeni soru ve cevap eklendiğinde yönetici panelinde anlık canlı bildirimler ve sayaç güncellemesi
 
 ## Kurulum ve Çalıştırma
 
 1. Çözüm dosyasını (`SoruCevapPortal.slnx`) Visual Studio 2022 ile açın.
-2. Yönetici girişi için kullanıcı bilgilerini tanımlayın:
-   ```powershell
-   dotnet user-secrets set "Admin:Username" "admin" --project .\SoruCevapPortal.csproj
-   dotnet user-secrets set "Admin:Password" "Admin!2026" --project .\SoruCevapPortal.csproj
-   ```
-3. Projeyi çalıştırın (`F5`). İlk çalıştırmada veritabanı migration'ları otomatik uygulanır ve örnek veriler yüklenir.
+2. Projeyi çalıştırın (`F5`). İlk çalıştırmada migration'lar otomatik uygulanır; `Admin` ve `User` rolleri ile örnek veriler oluşturulur.
+3. Varsayılan hesaplar:
+   - **Yönetici:** `admin` / `Admin!2026` (veya User Secrets `Admin:Username` / `Admin:Password`)
+   - **Örnek Üye:** `demo` / `Demo!2026`

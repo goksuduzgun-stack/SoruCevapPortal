@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using SoruCevapPortal.Models;
@@ -8,35 +9,43 @@ using SoruCevapPortal.ViewModels;
 namespace SoruCevapPortal.Areas.Admin.Controllers;
 
 [Area("Admin")]
-[Authorize]
+[Authorize(Roles = "Admin")]
 public class AnswersController : Controller
 {
-    private readonly Repository _repository;
+    private readonly IAnswerRepository _answerRepository;
+    private readonly IQuestionRepository _questionRepository;
+    private readonly UserManager<AppUser> _userManager;
 
-    public AnswersController(Repository repository)
+    public AnswersController(
+        IAnswerRepository answerRepository,
+        IQuestionRepository questionRepository,
+        UserManager<AppUser> userManager)
     {
-        _repository = repository;
+        _answerRepository = answerRepository;
+        _questionRepository = questionRepository;
+        _userManager = userManager;
     }
 
-    public IActionResult Index(int? questionId)
+    public async Task<IActionResult> Index(int? questionId)
     {
-        return View(BuildManagement(questionId, new AnswerFormViewModel { QuestionId = questionId ?? 0 }));
+        return View(await BuildManagementAsync(questionId, new AnswerFormViewModel { QuestionId = questionId ?? 0 }));
     }
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public IActionResult Add([Bind(Prefix = nameof(AnswerManagementViewModel.NewAnswer))] AnswerFormViewModel model)
+    public async Task<IActionResult> Add([Bind(Prefix = nameof(AnswerManagementViewModel.NewAnswer))] AnswerFormViewModel model)
     {
-        if (model.QuestionId > 0 && _repository.GetQuestionById(model.QuestionId) == null)
+        if (model.QuestionId > 0 && await _questionRepository.GetByIdAsync(model.QuestionId) == null)
             ModelState.AddModelError("NewAnswer.QuestionId", "Seçilen soru bulunamadı.");
 
         if (!ModelState.IsValid)
-            return View(nameof(Index), BuildManagement(null, model));
+            return View(nameof(Index), await BuildManagementAsync(null, model));
 
-        _repository.AddAnswer(new Answer
+        await _answerRepository.AddAsync(new Answer
         {
             QuestionId = model.QuestionId,
-            Content = model.Content.Trim()
+            Content = model.Content.Trim(),
+            UserId = _userManager.GetUserId(User)
         });
 
         TempData["StatusMessage"] = "Cevap eklendi.";
@@ -45,17 +54,17 @@ public class AnswersController : Controller
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public IActionResult Delete(int id, int? questionId)
+    public async Task<IActionResult> Delete(int id, int? questionId)
     {
-        _repository.DeleteAnswer(id);
+        await _answerRepository.DeleteAsync(id);
         TempData["StatusMessage"] = "Cevap silindi.";
         return RedirectToAction(nameof(Index), new { questionId });
     }
 
-    private AnswerManagementViewModel BuildManagement(int? questionId, AnswerFormViewModel form)
+    private async Task<AnswerManagementViewModel> BuildManagementAsync(int? questionId, AnswerFormViewModel form)
     {
-        var questions = _repository.GetQuestions();
-        var answers = _repository.GetAnswers(questionId);
+        var questions = await _questionRepository.GetListAsync();
+        var answers = await _answerRepository.GetListAsync(questionId);
 
         form.Questions = questions
             .OrderBy(q => q.Title)

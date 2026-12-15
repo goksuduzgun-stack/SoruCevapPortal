@@ -1,0 +1,31 @@
+@model AdminUserRolesViewModel
+@{
+    ViewData["Title"] = "Rol Ata";
+}
+<h1 class="h3 mb-4 text-gray-800">Kullanıcı Rolleri: @Model.FullName (@Model.UserName)</h1>
+
+<div class="card shadow mb-4" style="max-width: 32rem;">
+    <div class="card-body">
+        <form asp-action="ManageRoles" method="post">
+            @Html.AntiForgeryToken()
+            <input type="hidden" asp-for="UserId" />
+            <input type="hidden" asp-for="FullName" />
+            <input type="hidden" asp-for="UserName" />
+
+            <p class="text-muted small mb-3">Bu kullanıcıya atamak istediğiniz rolleri seçin:</p>
+
+            @for (int i = 0; i < Model.Roles.Count; i++)
+            {
+                <div class="custom-control custom-checkbox mb-2">
+                    <input type="hidden" asp-for="Roles[i].RoleName" />
+                    <input asp-for="Roles[i].Selected" class="custom-control-input" id="role_@i" />
+                    <label class="custom-control-label font-weight-bold" for="role_@i">@Model.Roles[i].RoleName</label>
+                </div>
+            }
+
+            <hr />
+            <button type="submit" class="btn btn-primary"><i class="fas fa-save mr-1"></i> Kaydet</button>
+            <a asp-action="Index" class="btn btn-secondary">Vazgeç</a>
+        </form>
+    </div>
+</div>

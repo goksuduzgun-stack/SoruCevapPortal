@@ -2,38 +2,111 @@
 @{
     ViewData["Title"] = Model.Title;
 }
-<nav aria-label="breadcrumb">
+<nav aria-label="breadcrumb" class="mb-3">
     <ol class="breadcrumb">
-        <li class="breadcrumb-item"><a asp-action="Index">Ana Sayfa</a></li>
-        <li class="breadcrumb-item"><a asp-action="Index" asp-route-categoryId="@Model.CategoryId">@Model.CategoryName</a></li>
-        <li class="breadcrumb-item active" aria-current="page">Soru</li>
+        <li class="breadcrumb-item"><a asp-action="Index" class="text-decoration-none">Ana Sayfa</a></li>
+        <li class="breadcrumb-item"><a asp-action="Index" asp-route-categoryId="@Model.CategoryId" class="text-decoration-none">@Model.CategoryName</a></li>
+        <li class="breadcrumb-item active" aria-current="page">Soru Detayı</li>
     </ol>
 </nav>
 
-<article class="card shadow-sm mb-4">
+<article class="card border-0 shadow-sm mb-4">
     <div class="card-body p-4">
-        <h1 class="h3">@Model.Title</h1>
-        <div class="mb-3">
-            <span class="badge category-badge">@Model.CategoryName</span>
-            <span class="small text-muted ms-2">@Model.CreatedAt.ToLocalTime().ToString("dd.MM.yyyy HH:mm")</span>
+        <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
+            <h1 class="h3 fw-bold mb-0">@Model.Title</h1>
+            @if (Model.CanManageQuestion)
+            {
+                <div class="d-flex gap-2">
+                    <a asp-controller="Questions" asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-sm btn-outline-primary">
+                        <i class="fas fa-edit me-1"></i> Düzenle
+                    </a>
+                    <form asp-controller="Questions" asp-action="Delete" asp-route-id="@Model.Id" method="post" onsubmit="return confirm('Bu soruyu silmek istediğinize emin misiniz?');">
+                        @Html.AntiForgeryToken()
+                        <button type="submit" class="btn btn-sm btn-outline-danger">
+                            <i class="fas fa-trash me-1"></i> Sil
+                        </button>
+                    </form>
+                </div>
+            }
         </div>
-        <p class="question-body mb-0">@Model.Content</p>
+
+        <div class="d-flex flex-wrap align-items-center gap-3 mb-4 pb-3 border-bottom small text-muted">
+            <div class="d-flex align-items-center gap-2">
+                <span class="avatar-circle">@Model.AuthorInitials</span>
+                <span class="fw-semibold text-dark">@Model.AuthorName</span>
+            </div>
+            <span class="badge category-badge">@Model.CategoryName</span>
+            <span><i class="far fa-clock me-1"></i>@Model.CreatedAt.ToLocalTime().ToString("dd.MM.yyyy HH:mm")</span>
+            <span><i class="far fa-eye me-1"></i>@Model.ViewCount görüntülenme</span>
+        </div>
+
+        <p class="question-body mb-0 fs-6">@Model.Content</p>
     </div>
 </article>
 
-<h2 class="h5 mb-3">@Model.Answers.Count Cevap</h2>
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2 class="h5 fw-bold mb-0"><i class="fas fa-comments text-primary me-2"></i>@Model.Answers.Count Cevap</h2>
+</div>
+
 @foreach (var answer in Model.Answers)
 {
-    <div class="card answer-card shadow-sm mb-3">
-        <div class="card-body">
-            <p class="question-body mb-2">@answer.Content</p>
-            <div class="small text-muted">@answer.CreatedAt.ToLocalTime().ToString("dd.MM.yyyy HH:mm")</div>
+    <div class="card answer-card shadow-sm mb-3 @(answer.IsAccepted ? "accepted-answer" : "bg-white")">
+        <div class="card-body p-4">
+            @if (answer.IsAccepted)
+            {
+                <div class="mb-2">
+                    <span class="badge bg-success"><i class="fas fa-check-circle me-1"></i> En İyi Cevap</span>
+                </div>
+            }
+            <p class="question-body mb-3">@answer.Content</p>
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 pt-2 border-top small text-muted">
+                <div class="d-flex align-items-center gap-2">
+                    <span class="avatar-circle">@answer.AuthorInitials</span>
+                    <span class="fw-semibold text-dark">@answer.AuthorName</span>
+                    <span>· @answer.CreatedAt.ToLocalTime().ToString("dd.MM.yyyy HH:mm")</span>
+                </div>
+                @if (Model.CanManageQuestion)
+                {
+                    <form asp-action="ToggleAcceptAnswer" asp-route-id="@Model.Id" method="post">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="answerId" value="@answer.Id" />
+                        <button type="submit" class="btn btn-sm @(answer.IsAccepted ? "btn-outline-secondary" : "btn-outline-success")">
+                            <i class="fas fa-check me-1"></i> @(answer.IsAccepted ? "İşareti Kaldır" : "En İyi Cevap Seç")
+                        </button>
+                    </form>
+                }
+            </div>
         </div>
     </div>
 }
 @if (Model.Answers.Count == 0)
 {
-    <div class="alert alert-light border">Bu soruya henüz cevap verilmemiş.</div>
+    <div class="alert alert-light border shadow-sm">Bu soruya henüz cevap verilmemiş. İlk cevabı siz yazın!</div>
 }
 
-<a asp-action="Index" class="btn btn-outline-primary mt-2">&larr; Tüm sorulara dön</a>
+<div class="card border-0 shadow-sm mt-4">
+    <div class="card-body p-4">
+        <h3 class="h5 fw-bold mb-3">Cevabını Yaz</h3>
+        @if (User.Identity?.IsAuthenticated == true)
+        {
+            <form asp-action="PostAnswer" asp-route-id="@Model.Id" method="post">
+                @Html.AntiForgeryToken()
+                <div class="mb-3">
+                    <label for="newAnswerContent" class="form-label visually-hidden">Cevabınız</label>
+                    <textarea id="newAnswerContent" name="newAnswerContent" class="form-control" rows="4" placeholder="Çözümünüzü veya düşüncenizi paylaşın..." required></textarea>
+                </div>
+                <button type="submit" class="btn btn-primary fw-semibold">
+                    <i class="fas fa-paper-plane me-1"></i> Cevabı Gönder
+                </button>
+            </form>
+        }
+        else
+        {
+            <p class="text-muted mb-3">Bu soruya cevap yazabilmek için üye girişi yapmanız gerekir.</p>
+            <a asp-controller="Account" asp-action="Login" asp-route-returnUrl="@($"/Home/Detail/{Model.Id}")" class="btn btn-primary btn-sm me-2">Giriş Yap</a>
+            <a asp-controller="Account" asp-action="Register" class="btn btn-outline-primary btn-sm">Kayıt Ol</a>
+        }
+    </div>
+</div>
+
+<a asp-action="Index" class="btn btn-link text-decoration-none mt-3 px-0">&larr; Tüm sorulara dön</a>

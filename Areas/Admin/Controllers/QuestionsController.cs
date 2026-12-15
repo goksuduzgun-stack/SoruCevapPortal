@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using SoruCevapPortal.Models;
@@ -7,31 +8,38 @@ using SoruCevapPortal.Repositories;
 namespace SoruCevapPortal.Areas.Admin.Controllers;
 
 [Area("Admin")]
-[Authorize]
+[Authorize(Roles = "Admin")]
 public class QuestionsController : Controller
 {
-    private readonly Repository _repository;
+    private readonly IQuestionRepository _questionRepository;
+    private readonly ICategoryRepository _categoryRepository;
+    private readonly UserManager<AppUser> _userManager;
 
-    public QuestionsController(Repository repository)
+    public QuestionsController(
+        IQuestionRepository questionRepository,
+        ICategoryRepository categoryRepository,
+        UserManager<AppUser> userManager)
     {
-        _repository = repository;
+        _questionRepository = questionRepository;
+        _categoryRepository = categoryRepository;
+        _userManager = userManager;
     }
 
-    public IActionResult Index(string? search, int? categoryId)
+    public async Task<IActionResult> Index(string? search, int? categoryId)
     {
-        var categories = _repository.GetCategories();
+        var categories = await _categoryRepository.GetAllAsync();
         ViewBag.Categories = new SelectList(categories, "Id", "Name", categoryId);
         ViewBag.Search = search;
         ViewBag.CategoryId = categoryId;
 
-        var questions = _repository.SearchQuestions(search, categoryId);
+        var questions = await _questionRepository.SearchAsync(search, categoryId);
         return View(questions);
     }
 
     [HttpGet]
-    public IActionResult Search(string? term, int? categoryId)
+    public async Task<IActionResult> Search(string? term, int? categoryId)
     {
-        var questions = _repository.SearchQuestions(term, categoryId);
+        var questions = await _questionRepository.SearchAsync(term, categoryId);
         return Json(questions.Select(q => new
         {
             q.Id,
@@ -42,74 +50,72 @@ public class QuestionsController : Controller
         }));
     }
 
-    public IActionResult Add()
+    public async Task<IActionResult> Add()
     {
-        var categories = _repository.GetCategories();
+        var categories = await _categoryRepository.GetAllAsync();
         ViewBag.Categories = new SelectList(categories, "Id", "Name");
         return View();
     }
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public IActionResult Add(Question model)
+    public async Task<IActionResult> Add(Question model)
     {
         if (!ModelState.IsValid)
         {
-            var categories = _repository.GetCategories();
+            var categories = await _categoryRepository.GetAllAsync();
             ViewBag.Categories = new SelectList(categories, "Id", "Name", model.CategoryId);
             return View(model);
         }
 
-        _repository.AddQuestion(model);
+        model.UserId = _userManager.GetUserId(User);
+        await _questionRepository.AddAsync(model);
         TempData["StatusMessage"] = "Soru başarıyla eklendi.";
-        return RedirectToAction("Index");
+        return RedirectToAction(nameof(Index));
     }
 
-    public IActionResult Update(int id)
+    public async Task<IActionResult> Update(int id)
     {
-        var question = _repository.GetQuestionById(id);
-        if (question == null)
-        {
-            return NotFound();
-        }
+        var question = await _questionRepository.GetByIdAsync(id);
+        if (question == null) return NotFound();
 
-        var categories = _repository.GetCategories();
+        var categories = await _categoryRepository.GetAllAsync();
         ViewBag.Categories = new SelectList(categories, "Id", "Name", question.CategoryId);
         return View(question);
     }
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public IActionResult Update(Question model)
+    public async Task<IActionResult> Update(Question model)
     {
         if (!ModelState.IsValid)
         {
-            var categories = _repository.GetCategories();
+            var categories = await _categoryRepository.GetAllAsync();
             ViewBag.Categories = new SelectList(categories, "Id", "Name", model.CategoryId);
             return View(model);
         }
 
-        _repository.UpdateQuestion(model);
+        if (!await _questionRepository.UpdateAsync(model))
+            return NotFound();
+
         TempData["StatusMessage"] = "Soru başarıyla güncellendi.";
-        return RedirectToAction("Index");
+        return RedirectToAction(nameof(Index));
     }
 
-    public IActionResult Delete(int id)
+    public async Task<IActionResult> Delete(int id)
     {
-        var question = _repository.GetQuestionById(id);
-        if (question == null)
-        {
-            return NotFound();
-        }
+        var question = await _questionRepository.GetByIdAsync(id);
+        if (question == null) return NotFound();
+
         return View(question);
     }
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public IActionResult Delete(Question model)
+    public async Task<IActionResult> Delete(Question model)
     {
-        _repository.DeleteQuestion(model.Id);
+        await _questionRepository.DeleteAsync(model.Id);
         TempData["StatusMessage"] = "Soru silindi.";
-        return RedirectToAction("Index");
+        return RedirectToAction(nameof(Index));
     }
 }

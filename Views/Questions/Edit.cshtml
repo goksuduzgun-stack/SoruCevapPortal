@@ -1,0 +1,41 @@
+@model SoruCevapPortal.Models.Question
+@{
+    ViewData["Title"] = "Soruyu Düzenle";
+    var categories = ViewBag.Categories as SelectList;
+}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white py-3">
+                <h1 class="h4 fw-bold mb-0"><i class="fas fa-edit text-primary me-2"></i>Soruyu Düzenle</h1>
+            </div>
+            <div class="card-body p-4">
+                <form asp-action="Edit" method="post">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" asp-for="Id" />
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+                    <div class="mb-3">
+                        <label asp-for="Title" class="form-label fw-semibold">Soru Başlığı</label>
+                        <input asp-for="Title" class="form-control" />
+                        <span asp-validation-for="Title" class="text-danger small"></span>
+                    </div>
+                    <div class="mb-3">
+                        <label asp-for="CategoryId" class="form-label fw-semibold">Kategori</label>
+                        <select asp-for="CategoryId" asp-items="categories" class="form-select"></select>
+                        <span asp-validation-for="CategoryId" class="text-danger small"></span>
+                    </div>
+                    <div class="mb-4">
+                        <label asp-for="Content" class="form-label fw-semibold">Soru Detayı</label>
+                        <textarea asp-for="Content" class="form-control" rows="7"></textarea>
+                        <span asp-validation-for="Content" class="text-danger small"></span>
+                    </div>
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-primary fw-semibold px-4">Güncelle</button>
+                        <a asp-controller="Home" asp-action="Detail" asp-route-id="@Model.Id" class="btn btn-outline-secondary">Vazgeç</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }
