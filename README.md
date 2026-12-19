@@ -19,3 +19,12 @@ ASP.NET Core MVC ve Entity Framework Core kullanılarak hazırlanmış Soru-Ceva
 
 1. `SoruCevapPortal.slnx` dosyasını Visual Studio 2022 ile açın.
 2. Projeyi çalıştırın (`F5`). İlk açılışta veritabanı ve örnek kayıtlar otomatik oluşturulur.
+
+## Giriş Bilgileri
+
+- **Yönetici (Admin):**
+  - Kullanıcı Adı: `admin`
+  - Şifre: `Admin!2026`
+- **Örnek Kullanıcı (Üye):**
+  - Kullanıcı Adı: `demo`
+  - Şifre: `Demo!2026`
