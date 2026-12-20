@@ -28,3 +28,7 @@ ASP.NET Core MVC ve Entity Framework Core kullanılarak hazırlanmış Soru-Ceva
 - **Örnek Kullanıcı (Üye):**
   - Kullanıcı Adı: `demo`
   - Şifre: `Demo!2026`
+
+## Proje Tanıtım Videosu
+
+- YouTube: https://youtu.be/9DGXK6yTWrg
